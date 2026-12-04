@@ -198,8 +198,8 @@ export class GameEngine {
     }
 
     // Log dice roll
-    const diceValues = this.state.dice.map((d) => d.value).join(', ');
-    this.addLog(`Rolled: [${diceValues}]`);
+    const diceValues = this.state.dice.map((d) => d.value).join(' · ');
+    this.addLog(`Rolled ${diceValues}`);
 
     // Dispatch event to trigger and sound
     if (typeof globalThis.dispatchEvent === 'function') {
@@ -327,7 +327,7 @@ export class GameEngine {
         const claimed = this.claimPointToken(mountainNumber);
         if (claimed) {
           this.addLog(
-            `${currentPlayer.name} ${i18n.t('claimedToken')} ${mountainNumber} ${i18n.t('pointToken')} (goat already at top)`
+            `${currentPlayer.name} held the summit of ${mountainNumber} and took another ${mountainNumber} token`
           );
         }
         this.checkAndClaimBonusTokens();
@@ -416,12 +416,12 @@ export class GameEngine {
         const claimed = this.claimPointToken(mountainNumber);
         if (claimed) {
           this.addLog(
-            `${currentPlayer.name} moved to top and ${i18n.t('claimedToken')} ${mountainNumber} ${i18n.t('pointToken')}`
+            `${currentPlayer.name} reached the summit of ${mountainNumber} and took a ${mountainNumber} token`
           );
         }
         this.checkAndClaimBonusTokens();
       } else {
-        this.addLog(`${currentPlayer.name} moved to top of mountain ${mountainNumber}`);
+        this.addLog(`${currentPlayer.name} reached the summit of ${mountainNumber}`);
         if (this.state.expansions?.greenValley) this.enterValley(mountainNumber);
       }
 
@@ -457,7 +457,7 @@ export class GameEngine {
       die.selected = false;
     }
 
-    this.addLog(`${currentPlayer.name} ${i18n.t('movedGoat')} ${mountainNumber} (sum: ${sum})`);
+    this.addLog(`${currentPlayer.name} ${i18n.t('movedGoat')} ${mountainNumber}`);
     return true;
   }
 
@@ -501,9 +501,7 @@ export class GameEngine {
         token.available = false;
         token.claimedBy = this.state.currentPlayerIndex;
         currentPlayer.score += token.value;
-        this.addLog(
-          `${currentPlayer.name} ${i18n.t('claimedToken')} ${token.value} ${i18n.t('bonusToken')} for complete set`
-        );
+        this.addLog(`${currentPlayer.name} completed a set and took the ${token.value} bonus`);
       }
     }
   }
@@ -640,10 +638,10 @@ export class GameEngine {
       this.state.gameOver = true;
       const winners = this.getWinners();
       if (winners.length === 1) {
-        this.addLog(`🎉 ${winners[0].name} wins with ${winners[0].score} points!`);
+        this.addLog(`${winners[0].name} wins with ${winners[0].score} points!`);
       } else {
         const winnerNames = winners.map((w) => w.name).join(' and ');
-        this.addLog(`🎉 Tie! ${winnerNames} win with ${winners[0].score} points!`);
+        this.addLog(`Tie! ${winnerNames} win with ${winners[0].score} points!`);
       }
       return;
     }

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { GameState } from '../models';
 import type { Action } from '../multiplayer';
 import { applyAction, newGame } from '../rules';
+import { Icon } from './Icon';
 import PlayScreen from './PlayScreen';
 
 const SAVE_KEY = 'mountain-goats-local-v2';
@@ -50,7 +51,7 @@ export default function LocalGame({ onExit }: { onExit: () => void }) {
           <div role="alert" className="error">
             {error}
             <button type="button" onClick={() => setError('')} aria-label="Dismiss error">
-              ×
+              <Icon name="close" />
             </button>
           </div>
         )}
@@ -141,7 +142,7 @@ export default function LocalGame({ onExit }: { onExit: () => void }) {
             Start with {names.length} players
           </button>
           <button type="button" className="text-button" onClick={onExit}>
-            ← Back to multiplayer
+            <Icon name="left" /> Back to multiplayer
           </button>
         </div>
       </form>

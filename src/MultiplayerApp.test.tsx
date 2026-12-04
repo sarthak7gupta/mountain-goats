@@ -123,6 +123,6 @@ it('allows switching to local pass-and-play and back without signing in', async 
   expect(
     await screen.findByRole('heading', { name: 'One device, passed around the table.' })
   ).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: '← Back to multiplayer' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Back to multiplayer' }));
   expect(await screen.findByRole('heading', { name: 'Start a game' })).toBeInTheDocument();
 });

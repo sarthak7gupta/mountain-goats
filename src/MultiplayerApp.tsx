@@ -8,6 +8,7 @@ import { request, type ServerConfig, type User } from './platform/api';
 import { useRoom } from './platform/useRoom';
 import { Goat, GoatDefs } from './play/Goat';
 import HeroRange from './play/HeroRange';
+import { Icon } from './play/Icon';
 import LocalGame from './play/LocalGame';
 import PlayScreen, { GOAT_COLORS } from './play/PlayScreen';
 import './MultiplayerApp.css';
@@ -159,7 +160,7 @@ export default function MultiplayerApp() {
             {offline ? 'Multiplayer' : 'Pass & play'}
           </button>
           <a href="https://www.yucata.de/en/Rules/MountainGoats" target="_blank" rel="noreferrer">
-            Rules<span aria-hidden="true"> ↗</span>
+            Rules <Icon name="external" />
             <span className="sr-only"> (opens in a new tab)</span>
           </a>
         </div>
@@ -168,7 +169,7 @@ export default function MultiplayerApp() {
         <div role="alert" className="error">
           {error}
           <button type="button" onClick={() => setError('')} aria-label="Dismiss error">
-            ×
+            <Icon name="close" />
           </button>
         </div>
       )}
@@ -335,7 +336,7 @@ export default function MultiplayerApp() {
                         : joining
                           ? 'Join the expedition'
                           : 'Create a room'}{' '}
-                    →
+                    <Icon name="right" />
                   </button>
                 </form>
               )}
@@ -344,7 +345,7 @@ export default function MultiplayerApp() {
                 className="text-button local-link"
                 onClick={() => setOffline(true)}
               >
-                No network? Play on one device →
+                No network? Play on one device <Icon name="right" />
               </button>
             </section>
             {login && user && accountPanel}

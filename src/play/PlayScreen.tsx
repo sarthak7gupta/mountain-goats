@@ -14,6 +14,7 @@ import type { Action } from '../multiplayer';
 import { useGoatHops } from '../useGoatHops';
 import DiceRoll from './DiceRoll';
 import { Goat } from './Goat';
+import { Icon } from './Icon';
 import './PlayScreen.css';
 
 const MOUNTAINS = [5, 6, 7, 8, 9, 10] as const;
@@ -327,7 +328,10 @@ export default function PlayScreen({
                 >
                   <span className="climb-verb">{climbable ? 'Climb ' : 'Make '}</span>
                   {m}
-                  {climbable && ' ↑'}
+                  {climbable && <Icon name="up" />}
+                  <span className="climb-left" aria-hidden="true">
+                    {left} left
+                  </span>
                 </button>
               </li>
             );
@@ -440,7 +444,7 @@ export default function PlayScreen({
                 aria-keyshortcuts="E"
                 onClick={end}
               >
-                End turn →
+                End turn <Icon name="right" />
               </button>
             </div>
           )}

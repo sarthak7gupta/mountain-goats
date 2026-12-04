@@ -1,5 +1,6 @@
 import { type FormEvent, useEffect, useState } from 'react';
 import { type RoomSummary, request, type User } from '../platform/api';
+import { Icon } from '../play/Icon';
 
 interface Props {
   user: User | null;
@@ -154,7 +155,8 @@ export default function AccountPanel({ user, onUser, onResume, onError }: Props)
           setError('');
         }}
       >
-        {mode === 'login' ? 'Need an account? Create one →' : 'Already registered? Sign in →'}
+        {mode === 'login' ? 'Need an account? Create one' : 'Already registered? Sign in'}{' '}
+        <Icon name="right" />
       </button>
     </section>
   );
