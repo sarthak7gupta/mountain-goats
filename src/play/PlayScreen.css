@@ -527,3 +527,91 @@
   border-radius: 4px;
   background: #fff;
 }
+
+/* ---------- 3D dice thrown over the board on each new roll (pure CSS, see DiceRoll) ---------- */
+.play-board {
+  position: relative;
+}
+.dice-roll {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  perspective: 900px;
+  animation: dice-fade 2.4s linear forwards;
+}
+@keyframes dice-fade {
+  0%, 82% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.thrown {
+  --s: 54px;
+  position: absolute;
+  left: calc(50% + var(--x) - var(--s) / 2);
+  top: calc(42% - var(--s) / 2);
+  width: var(--s);
+  height: var(--s);
+  transform-style: preserve-3d;
+  animation: dice-throw 1.25s cubic-bezier(0.2, 0.6, 0.3, 1) calc(var(--i) * 70ms) both;
+}
+/* Thrown in from the near left, raised toward the player, then two settling bounces. */
+@keyframes dice-throw {
+  0% { transform: translate(-460px, 200px) translateZ(260px); }
+  50% { transform: translate(-40px, -10px) translateZ(0); }
+  63% { transform: translate(-14px, -36px) translateZ(0); }
+  77% { transform: translate(0, 0) translateZ(0); }
+  87% { transform: translate(0, -10px) translateZ(0); }
+  100% { transform: translate(0, 0) translateZ(0); }
+}
+.cube {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  /* Tilted toward the player so three faces show; the rolled value faces front. */
+  animation: dice-spin 1.15s cubic-bezier(0.15, 0.55, 0.25, 1) calc(var(--i) * 70ms) both;
+}
+@keyframes dice-spin {
+  from {
+    transform: rotateX(-24deg) rotateY(30deg) rotateX(calc(var(--rx) + var(--spin)))
+      rotateY(calc(var(--ry) + var(--spin))) rotateZ(var(--spin));
+  }
+  to {
+    transform: rotateX(-24deg) rotateY(30deg) rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(0deg);
+  }
+}
+.face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  padding: 15%;
+  border-radius: 18%;
+  background: radial-gradient(circle at 30% 25%, #ffffff, #e9e8dc);
+  box-shadow:
+    inset 0 0 0 1px #c3ccbd,
+    inset 0 -4px 8px rgb(0 0 0 / 0.08);
+  backface-visibility: hidden;
+}
+.face span {
+  width: 70%;
+  aspect-ratio: 1;
+  place-self: center;
+  border-radius: 50%;
+}
+.face span.pip {
+  background: #233e35;
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.6);
+}
+.f1 { transform: translateZ(calc(var(--s) / 2)); }
+.f6 { transform: rotateY(180deg) translateZ(calc(var(--s) / 2)); }
+.f2 { transform: rotateY(90deg) translateZ(calc(var(--s) / 2)); }
+.f5 { transform: rotateY(-90deg) translateZ(calc(var(--s) / 2)); }
+.f3 { transform: rotateX(90deg) translateZ(calc(var(--s) / 2)); }
+.f4 { transform: rotateX(-90deg) translateZ(calc(var(--s) / 2)); }
+@media (max-width: 600px) {
+  .thrown {
+    --s: 40px;
+  }
+}

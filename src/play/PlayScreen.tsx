@@ -4,6 +4,7 @@ import { GameEngine } from '../game';
 import type { CellNumber, GameState, PlayerColor } from '../models';
 import type { Action } from '../multiplayer';
 import { useGoatHops } from '../useGoatHops';
+import DiceRoll from './DiceRoll';
 import { Goat, GoatDefs } from './Goat';
 import './PlayScreen.css';
 
@@ -160,6 +161,10 @@ export default function PlayScreen({
         <h2 id="board-title" className="sr-only">
           Mountains
         </h2>
+        <DiceRoll
+          values={game.dice.map((d) => d.value)}
+          rollKey={`${game.currentTurn}-${game.currentPlayerIndex}`}
+        />
         <ol className="range">
           {MOUNTAINS.map((m) => {
             const ledges = game.cells[m as CellNumber];
