@@ -198,8 +198,8 @@ export class GameEngine {
     }
 
     // Log dice roll
-    const diceValues = this.state.dice.map((d) => d.value).join(', ');
-    this.addLog(`Rolled: [${diceValues}]`);
+    const diceValues = this.state.dice.map((d) => d.value).join(' · ');
+    this.addLog(`Rolled ${diceValues}`);
 
     // Dispatch event to trigger and sound
     if (typeof globalThis.dispatchEvent === 'function') {
@@ -327,7 +327,7 @@ export class GameEngine {
         const claimed = this.claimPointToken(mountainNumber);
         if (claimed) {
           this.addLog(
-            `${currentPlayer.name} ${i18n.t('claimedToken')} ${mountainNumber} ${i18n.t('pointToken')} (goat already at top)`
+            `${currentPlayer.name} held the summit of ${mountainNumber} and took another ${mountainNumber} token`
           );
         }
         this.checkAndClaimBonusTokens();
@@ -416,12 +416,12 @@ export class GameEngine {
         const claimed = this.claimPointToken(mountainNumber);
         if (claimed) {
           this.addLog(
-            `${currentPlayer.name} moved to top and ${i18n.t('claimedToken')} ${mountainNumber} ${i18n.t('pointToken')}`
+            `${currentPlayer.name} reached the summit of ${mountainNumber} and took a ${mountainNumber} token`
           );
         }
         this.checkAndClaimBonusTokens();
       } else {
-        this.addLog(`${currentPlayer.name} moved to top of mountain ${mountainNumber}`);
+        this.addLog(`${currentPlayer.name} reached the summit of ${mountainNumber}`);
         if (this.state.expansions?.greenValley) this.enterValley(mountainNumber);
       }
 
@@ -457,7 +457,7 @@ export class GameEngine {
       die.selected = false;
     }
 
-    this.addLog(`${currentPlayer.name} ${i18n.t('movedGoat')} ${mountainNumber} (sum: ${sum})`);
+    this.addLog(`${currentPlayer.name} ${i18n.t('movedGoat')} ${mountainNumber}`);
     return true;
   }
 
@@ -501,9 +501,7 @@ export class GameEngine {
         token.available = false;
         token.claimedBy = this.state.currentPlayerIndex;
         currentPlayer.score += token.value;
-        this.addLog(
-          `${currentPlayer.name} ${i18n.t('claimedToken')} ${token.value} ${i18n.t('bonusToken')} for complete set`
-        );
+        this.addLog(`${currentPlayer.name} completed a set and took the ${token.value} bonus`);
       }
     }
   }
@@ -623,6 +621,21 @@ export class GameEngine {
     // Track if we're completing a full round (cycling back to player 0)
     const wasLastPlayer = this.state.currentPlayerIndex === this.state.numPlayers - 1;
 
+    // The end condition was met and the round is complete: end here, before the turn
+    // advances, so no new turn (or roll) starts after the game is over.
+    if (this.state.gameEndTriggered && wasLastPlayer) {
+      this.scoreExpansions();
+      this.state.gameOver = true;
+      const winners = this.getWinners();
+      if (winners.length === 1) {
+        this.addLog(`${winners[0].name} wins with ${winners[0].score} points!`);
+      } else {
+        const winnerNames = winners.map((w) => w.name).join(' and ');
+        this.addLog(`Tie! ${winnerNames} win with ${winners[0].score} points!`);
+      }
+      return;
+    }
+
     this.state.currentPlayerIndex = (this.state.currentPlayerIndex + 1) % this.state.numPlayers;
 
     // If we've cycled back to player 0, increment turn number
@@ -632,20 +645,6 @@ export class GameEngine {
       if (this.state.gameEndTriggered && this.state.turnsSinceEndCondition !== undefined) {
         this.state.turnsSinceEndCondition = (this.state.turnsSinceEndCondition || 0) + 1;
       }
-    }
-
-    // Check if game should end (after completing a full round if end condition was met)
-    if (this.state.gameEndTriggered && wasLastPlayer) {
-      this.scoreExpansions();
-      this.state.gameOver = true;
-      const winners = this.getWinners();
-      if (winners.length === 1) {
-        this.addLog(`🎉 ${winners[0].name} wins with ${winners[0].score} points!`);
-      } else {
-        const winnerNames = winners.map((w) => w.name).join(' and ');
-        this.addLog(`🎉 Tie! ${winnerNames} win with ${winners[0].score} points!`);
-      }
-      return;
     }
 
     // Log turn start before rolling dice
@@ -708,6 +707,7 @@ export class GameEngine {
       target > 10 ||
       !Number.isInteger(target) ||
       this.hasGoat(target) ||
+      source.startsWith('mountain:') ||
       !this.removeGoat(source)
     )
       return false;
@@ -744,7 +744,9 @@ export class GameEngine {
     this.removeGoat(`mountain:${mountain}`);
     this.state.valley ||= [];
     this.state.valley.push({ color, mountain });
-    this.addLog(`Moved a goat from ${mountain} to Green Valley`);
+    this.addLog(
+      `${this.getCurrentPlayer().name}'s goat left the empty summit of ${mountain} for Green Valley`
+    );
   }
 
   expansionScores(): number[] {

@@ -21,6 +21,8 @@ describe('expansion rules and final round', () => {
     expect(e.moveToBigMountain(11, 'mountain:5')).toBe(true);
     expect(e.goatLocations()).toHaveLength(6);
     expect(e.hasGoat(5)).toBe(false);
+    expect(e.redeployGoat('mountain:6', 5)).toBe(false);
+    expect(e.hasGoat(6)).toBe(true);
     dice(e, [5]);
     expect(e.moveGoatUpMountain(5)).toBe(false);
     expect(e.redeployGoat('big:11', 5)).toBe(true);

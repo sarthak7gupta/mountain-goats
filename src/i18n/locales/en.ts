@@ -117,7 +117,7 @@ export const en = {
   // Game actions
   rolledDice: 'rolled dice',
   changedDie: 'changed die to',
-  movedGoat: 'moved goat up mountain',
+  movedGoat: 'climbed mountain',
   claimedToken: 'claimed',
   pointToken: 'point token',
   bonusToken: 'bonus token',

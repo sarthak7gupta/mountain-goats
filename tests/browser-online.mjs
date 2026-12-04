@@ -10,7 +10,7 @@ const errors = [];
 const watch = (page) => page.on('pageerror', (e) => errors.push(e.message));
 async function signUp(page, username) {
   await page.goto(base);
-  await page.getByRole('button', { name: 'Need an account? Create one →' }).click();
+  await page.getByRole('button', { name: 'Need an account? Create one' }).click();
   await page.getByLabel('Username').fill(username);
   await page.getByLabel(/^Password/).fill(password);
   await page.getByRole('button', { name: 'Create account', exact: true }).click();
@@ -37,8 +37,8 @@ try {
   if (!(await host.getByRole('button', { name: /Sign in to continue/ }).isDisabled()))
     throw new Error('Anonymous visitor can create a room');
   await host.getByRole('button', { name: 'Pass & play' }).click();
-  await host.getByRole('heading', { name: 'Player Setup' }).waitFor();
-  await host.getByRole('button', { name: '← Back to multiplayer' }).click();
+  await host.getByRole('heading', { name: 'One device, passed around the table.' }).waitFor();
+  await host.getByRole('button', { name: 'Back to multiplayer' }).click();
 
   await signUp(host, hostName);
   await host.getByLabel('Your name').fill('Alpine host');
