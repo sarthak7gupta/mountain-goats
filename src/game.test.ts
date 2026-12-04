@@ -535,6 +535,19 @@ describe('GameEngine', () => {
       expect(game.shouldEndGame()).toBe(true);
     });
 
+    it('plays out the round after the last bonus token is claimed, then ends', () => {
+      // Official rule: when all bonus tokens are claimed, keep playing until everyone has had
+      // an equal number of turns. Seat 0 claims the last one; seats 1 and 2 still play.
+      for (const token of game.state.bonusTokens) token.available = false;
+      game.nextTurn();
+      expect(game.state.gameOver).toBe(false);
+      expect(game.state.gameEndTriggered).toBe(true);
+      game.nextTurn();
+      expect(game.state.gameOver).toBe(false);
+      game.nextTurn();
+      expect(game.state.gameOver).toBe(true);
+    });
+
     it('should not end game immediately when end condition is first met', () => {
       // Trigger end condition
       game.state.bonusTokens.forEach((token) => {
