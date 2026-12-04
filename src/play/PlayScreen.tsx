@@ -157,8 +157,11 @@ export default function PlayScreen({
       : mine
         ? 'Your move. Aim higher.'
         : `${current.name} is climbing.`;
+  const expansionsOn = !!(game.expansions?.bigMountain || game.expansions?.greenValley);
   const hint = game.gameOver
-    ? 'Final scores include expansion points.'
+    ? expansionsOn
+      ? 'Final scores include expansion points.'
+      : 'Final scores.'
     : game.gameEndTriggered
       ? 'Final round: everyone finishes with equal turns.'
       : mine
@@ -429,7 +432,8 @@ export default function PlayScreen({
       {game.gameOver ? (
         <section className="play-turn over" aria-label="Game over">
           <p>
-            Final scores include expansion points. <strong>{heading}</strong>
+            {expansionsOn && 'Final scores include expansion points. '}
+            <strong>{heading}</strong>
           </p>
           <button type="button" className="primary" onClick={onFinish}>
             {finishLabel}
