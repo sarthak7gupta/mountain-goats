@@ -22,17 +22,19 @@ const MOUNTAINS = [5, 6, 7, 8, 9, 10] as const;
 
 type BoardView = 'flat' | 'iso';
 const VIEW_KEY = 'mountain-goats-board-view';
-const PORTRAIT_PHONE = '(max-width: 699px) and (orientation: portrait)';
+/** Phones, upright or sideways: too small for a legible 3D table, so they always get 2D. */
+const PHONE =
+  '(max-width: 699px) and (orientation: portrait), (orientation: landscape) and (max-height: 520px)';
 
-/** Flat columns on portrait phones, the 3D table elsewhere, unless the player picked one. */
-function useBoardView(): [BoardView, (view: BoardView) => void] {
+/** The 3D table unless the player picked 2D; phones always get 2D and no switch. */
+function useBoardView(): [BoardView, ((view: BoardView) => void) | null] {
   const phone = useSyncExternalStore(
     (onChange) => {
-      const query = typeof matchMedia === 'function' ? matchMedia(PORTRAIT_PHONE) : null;
+      const query = typeof matchMedia === 'function' ? matchMedia(PHONE) : null;
       query?.addEventListener('change', onChange);
       return () => query?.removeEventListener('change', onChange);
     },
-    () => typeof matchMedia === 'function' && matchMedia(PORTRAIT_PHONE).matches
+    () => typeof matchMedia === 'function' && matchMedia(PHONE).matches
   );
   const [picked, setPicked] = useState<BoardView | null>(() => {
     const saved = globalThis.localStorage?.getItem(VIEW_KEY);
@@ -42,7 +44,7 @@ function useBoardView(): [BoardView, (view: BoardView) => void] {
     setPicked(view);
     globalThis.localStorage?.setItem(VIEW_KEY, view);
   };
-  return [picked ?? (phone ? 'flat' : 'iso'), pick];
+  return phone ? ['flat', null] : [picked ?? 'iso', pick];
 }
 /** Pip positions on a 3×3 grid for each die face. */
 const PIPS: Record<number, number[]> = {
@@ -108,6 +110,10 @@ export default function PlayScreen({
   const journal = useRef<HTMLDialogElement>(null);
   const scenicSheet = useRef<HTMLDialogElement>(null);
   const [view, setView] = useBoardView();
+  const tray = useRef<HTMLFieldSetElement>(null);
+  const rollKey = `${game.currentTurn}-${game.currentPlayerIndex}`;
+  // The roll on screen at page load is not thrown, so its tray dice show at once.
+  const firstRoll = useRef(rollKey);
   useGoatHops(board, change);
 
   const current = game.players[game.currentPlayerIndex];
@@ -161,7 +167,7 @@ export default function PlayScreen({
     else act({ type: 'end' });
   };
 
-  // Keys: 1–9 pick a die, Enter climbs the mountain the group makes, C clears, E ends the turn.
+  // Keys: 1–9 pick a die, Enter climbs the mountain the group makes, C clears, U undoes, E ends the turn.
   const onKey = useRef<(e: KeyboardEvent) => void>(() => {});
   onKey.current = (e) => {
     const typing = (e.target as HTMLElement).closest?.(
@@ -176,6 +182,7 @@ export default function PlayScreen({
     else if (e.key === 'Enter' && engine.hasGoat(sum as CellNumber) && MOUNTAINS.includes(sum as 5))
       act({ type: 'move', mountain: sum });
     else if (e.key.toLowerCase() === 'c') act({ type: 'clear' });
+    else if (e.key.toLowerCase() === 'u' && game.undo?.length) act({ type: 'undo' });
     else if (e.key.toLowerCase() === 'e') end();
     else return;
     e.preventDefault();
@@ -220,20 +227,22 @@ export default function PlayScreen({
         </div>
         <div className="play-tools">
           <p className="play-meta">{status}</p>
-          <fieldset className="view-switch">
-            <legend className="sr-only">Board view</legend>
-            {(['flat', 'iso'] as const).map((v) => (
-              <button
-                key={v}
-                type="button"
-                className="tool"
-                aria-pressed={view === v}
-                onClick={() => setView(v)}
-              >
-                {v === 'flat' ? '2D' : '3D'}
-              </button>
-            ))}
-          </fieldset>
+          {setView && (
+            <fieldset className="view-switch">
+              <legend className="sr-only">Board view</legend>
+              {(['flat', 'iso'] as const).map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  className="tool"
+                  aria-pressed={view === v}
+                  onClick={() => setView(v)}
+                >
+                  {v === 'flat' ? '2D' : '3D'}
+                </button>
+              ))}
+            </fieldset>
+          )}
           {scenic && (
             <button
               type="button"
@@ -298,7 +307,7 @@ export default function PlayScreen({
                         return (
                           <span key={m} className={`m-${m} ${count ? 'has' : ''}`}>
                             {m}
-                            {count > 1 && <sup aria-hidden="true">{count}</sup>}
+                            {count > 0 && <small aria-hidden="true">×{count}</small>}
                             <span className="sr-only">
                               {count ? `, ${count} collected` : ', none yet'}
                             </span>
@@ -335,7 +344,8 @@ export default function PlayScreen({
         </h2>
         <DiceRoll
           values={game.dice.map((d) => d.value)}
-          rollKey={`${game.currentTurn}-${game.currentPlayerIndex}`}
+          rollKey={rollKey}
+          trayDie={(i) => tray.current?.querySelectorAll('.die')[i]}
         />
         <ol className="range">
           {MOUNTAINS.map((m) => {
@@ -415,10 +425,18 @@ export default function PlayScreen({
           <h2 id="turn-title" className="sr-only">
             {mine ? 'Your dice' : `${current.name}'s dice`}
           </h2>
-          <fieldset disabled={!canAct} className="tray">
+          <fieldset
+            disabled={!canAct}
+            ref={tray}
+            className={rollKey === firstRoll.current ? 'tray' : 'tray arriving'}
+          >
             <legend className="sr-only">Choose dice for a group</legend>
             {game.dice.map((die, i) => (
-              <div key={i} className="die-slot">
+              <div
+                key={`${rollKey}-${i}`}
+                className="die-slot"
+                style={{ '--i': i } as CSSProperties}
+              >
                 <button
                   type="button"
                   className={`die ${die.selected ? 'chosen' : ''} ${die.used ? 'used' : ''}`}
@@ -490,6 +508,15 @@ export default function PlayScreen({
             </div>
           ) : (
             <div className="actions">
+              <button
+                type="button"
+                className="secondary"
+                disabled={!canAct || !game.undo?.length}
+                aria-keyshortcuts="U"
+                onClick={() => act({ type: 'undo' })}
+              >
+                <Icon name="left" /> <span className="undo-label">Undo</span>
+              </button>
               <button
                 type="button"
                 className="secondary"

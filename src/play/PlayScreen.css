@@ -180,18 +180,19 @@
   color: hsl(var(--h) 50% 16%);
   animation: stamp-down 420ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
 }
-.collected sup {
-  position: absolute;
-  top: -5px;
-  right: -6px;
-  min-width: 15px;
-  padding: 0 3px;
-  border-radius: 8px;
-  background: var(--ink);
-  color: var(--paper);
-  font-size: 10px;
-  line-height: 15px;
-  text-align: center;
+/* Collected: a pill with the mountain number and how many of its tokens the player holds. */
+.collected > span.has {
+  width: auto;
+  min-width: var(--chip);
+  grid-auto-flow: column;
+  align-items: baseline;
+  gap: 1px;
+  padding: 0 5px;
+  border-radius: 999px;
+}
+.collected small {
+  font-size: 0.85em;
+  font-weight: 700;
 }
 .collected > span.bonus-chip {
   width: auto;
@@ -403,7 +404,11 @@
     var(--peak-top) top / 100% 12px no-repeat,
     linear-gradient(#000 0 0) bottom / 100% calc(100% - 11.5px) no-repeat;
 }
+.board-flat .ledges {
+  grid-template-rows: repeat(5, calc((100% - 16px) / 5));
+}
 .board-flat .ledge.base {
+  grid-row: -2;
   mask: none;
   background: rgb(251 246 236 / 0.35);
   border: 2px dashed var(--tan-2);
@@ -1021,6 +1026,17 @@
   margin-bottom: 16px;
 }
 
+/* A new roll's tray dice appear as the thrown dice fly in and land on them. */
+.tray.arriving .die-slot {
+  animation: die-arrive 160ms ease-out calc(1.65s + var(--i) * 70ms) backwards;
+}
+@keyframes die-arrive {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+}
+
 /* ---------- 3D dice thrown over the board on each new roll (pure CSS, see DiceRoll) ---------- */
 .dice-roll {
   position: absolute;
@@ -1029,11 +1045,12 @@
   overflow: hidden;
   pointer-events: none;
   perspective: 900px;
-  animation: dice-fade 2.4s linear forwards;
+  animation: dice-fade 1.95s linear forwards;
 }
+/* Gone the moment the dice reach the tray, where the real dice appear (see .tray.arriving). */
 @keyframes dice-fade {
   0%,
-  82% {
+  99% {
     opacity: 1;
   }
   100% {
@@ -1075,7 +1092,7 @@
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
-  /* Tilted toward the player so three faces show; the rolled value faces front. */
+  /* Tumbles tilted toward the player, then lands square so only the rolled face shows. */
   animation: dice-spin 1.15s cubic-bezier(0.15, 0.55, 0.25, 1) calc(var(--i) * 70ms) both;
 }
 @keyframes dice-spin {
@@ -1083,8 +1100,11 @@
     transform: rotateX(-24deg) rotateY(30deg) rotateX(calc(var(--rx) + var(--spin)))
       rotateY(calc(var(--ry) + var(--spin))) rotateZ(var(--spin));
   }
+  70% {
+    transform: rotateX(-14deg) rotateY(18deg) rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(0deg);
+  }
   to {
-    transform: rotateX(-24deg) rotateY(30deg) rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(0deg);
+    transform: rotateX(0deg) rotateY(0deg) rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(0deg);
   }
 }
 .face {
@@ -1099,6 +1119,9 @@
     inset 0 0 0 1px var(--kraft-dot),
     inset 0 -4px 8px rgb(42 33 24 / 0.08);
   backface-visibility: hidden;
+}
+.landed .face:not(.up) {
+  visibility: hidden;
 }
 .face span {
   width: 70%;
@@ -1399,11 +1422,6 @@
 
 /* ---------- Landscape phones: board on the left, everything else in a side column ---------- */
 @media (orientation: landscape) and (max-height: 520px) {
-  .expedition .board-iso .range .climb {
-    top: calc((var(--k) + 1.75) * var(--u));
-    padding: 2px 6px;
-    line-height: 1.1;
-  }
   .expedition:has(.play) .expedition-header {
     margin-bottom: 10px;
     padding-top: max(4px, env(safe-area-inset-top));
@@ -1566,5 +1584,21 @@
     height: auto;
     overflow: visible;
     clip: auto;
+  }
+}
+
+/* Phones: Undo shrinks to its arrow so Clear and End turn keep one line (the word stays for screen readers). */
+@media (max-width: 699px) and (orientation: portrait), (orientation: landscape) and (max-height: 520px) {
+  .play .actions .undo-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .play .actions button:has(.undo-label) {
+    flex: 0 0 44px;
+    padding-inline: 0;
   }
 }

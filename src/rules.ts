@@ -20,6 +20,14 @@ export function applyAction(
   rollFace: () => number
 ): GameState | null {
   const a = raw as Action;
+  if (a?.type === 'undo') {
+    const stack = state.undo ?? [];
+    const before = stack.at(-1);
+    if (!before || state.gameOver) throw new IllegalAction();
+    const restored = GameEngine.fromState(structuredClone({ ...before, undo: stack.slice(0, -1) }));
+    restored.addLog('took back a move');
+    return restored.state;
+  }
   const engine = GameEngine.fromState(structuredClone(state));
   const index = (a as { index?: unknown }).index;
   const die = Number.isInteger(index) ? engine.state.dice[index as number] : undefined;
@@ -62,6 +70,12 @@ export function applyAction(
       ok = false;
   }
   if (!ok) throw new IllegalAction();
+  // Moves can be taken back until the turn ends; picking dice needs no undo (Clear does that).
+  if (a.type === 'end') engine.state.undo = [];
+  else if (a.type !== 'select' && a.type !== 'clear') {
+    const { undo = [], ...before } = state;
+    engine.state.undo = [...undo, before as GameState];
+  }
   // Keep stored and network snapshots bounded during long games.
   engine.state.gameLog = engine.state.gameLog.slice(-200);
   return engine.state;
