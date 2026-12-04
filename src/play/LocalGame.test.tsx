@@ -36,3 +36,19 @@ it('plays with the keyboard: a number picks a die, C clears, E asks before endin
   fireEvent.keyDown(window, { key: 'e' });
   expect(screen.getByRole('alertdialog', { name: 'Pass with unused dice?' })).toBeInTheDocument();
 });
+
+it('switches the board between 3D and 2D and remembers the choice', () => {
+  const { unmount, container } = render(<LocalGame onExit={vi.fn()} />);
+  fireEvent.change(screen.getByLabelText('Player 1'), { target: { value: 'Ann' } });
+  fireEvent.change(screen.getByLabelText('Player 2'), { target: { value: 'Bo' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Start with 2 players' }));
+  // jsdom has no portrait phone, so the 3D table is the default.
+  expect(screen.getByRole('button', { name: '3D' })).toHaveAttribute('aria-pressed', 'true');
+  expect(container.querySelector('.play-board')).toHaveClass('board-iso');
+  fireEvent.click(screen.getByRole('button', { name: '2D' }));
+  expect(container.querySelector('.play-board')).toHaveClass('board-flat');
+
+  unmount();
+  render(<LocalGame onExit={vi.fn()} />);
+  expect(screen.getByRole('button', { name: '2D' })).toHaveAttribute('aria-pressed', 'true');
+});

@@ -156,26 +156,76 @@
 }
 .collected {
   display: flex;
-  gap: 3px;
+  flex-wrap: wrap;
+  gap: 4px;
 }
-.collected > span {
+.collected > span:not(.sr-only) {
+  --chip: 26px;
+  position: relative;
   display: grid;
   place-content: center;
-  width: 22px;
-  height: 22px;
+  width: var(--chip);
+  height: var(--chip);
   flex: none;
   border-radius: 50%;
   border: 1px dashed var(--tan-2);
   color: var(--brown);
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 800;
 }
+/* A collected token in its mountain's colour, with a count when there are several. */
 .collected > span.has {
-  background: var(--teal);
-  border: 1px solid var(--teal);
-  color: #fff;
-  rotate: -8deg;
+  background: hsl(var(--h) 45% 66%);
+  border: 2px solid hsl(var(--h) 40% 38%);
+  color: hsl(var(--h) 50% 16%);
   animation: stamp-down 420ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+.collected sup {
+  position: absolute;
+  top: -5px;
+  right: -6px;
+  min-width: 15px;
+  padding: 0 3px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 10px;
+  line-height: 15px;
+  text-align: center;
+}
+.collected > span.bonus-chip {
+  width: auto;
+  padding: 0 6px;
+  border-radius: 999px;
+  border: 2px solid var(--gold-deep);
+  background: var(--gold);
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 900;
+  box-shadow: 0 2px 0 var(--gold-deep);
+  animation: stamp-down 420ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+.collected > span.bonus-chip::before {
+  content: '+';
+}
+/* 2D / 3D board switch. */
+.view-switch {
+  display: flex;
+  flex: none;
+  border: 0;
+}
+.expedition .play .view-switch .tool {
+  box-shadow: none;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  min-width: 38px;
+}
+.expedition .play .view-switch .tool + .tool {
+  border-left: 0;
+}
+.expedition .play .view-switch .tool[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
 }
 /* A token stamped onto the player's card. */
 @keyframes stamp-down {
@@ -254,6 +304,11 @@
 }
 .goat-edge {
   fill: color-mix(in srgb, var(--goat) 55%, #000);
+  transform: translate(calc(var(--i) * 0.45px), calc(var(--i) * 0.35px));
+}
+.goat-shadow,
+.token-stack {
+  display: none;
 }
 .goat-face {
   fill: var(--goat);
@@ -283,7 +338,7 @@
   opacity: 1;
   color: #8f7a55;
 }
-.expedition .mountain.ready .climb {
+.expedition .play-board .mountain.ready .climb {
   background: var(--orange);
   color: #fff;
   box-shadow: 3px 4px 0 var(--orange-deep), 0 10px 16px -10px rgb(126 44 14 / 0.6);
@@ -298,277 +353,368 @@
 }
 
 /* ---------- Front view: portrait phones ---------- */
-@media (max-width: 699px) and (orientation: portrait) {
-  .range {
-    height: 100%;
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 5px;
-  }
-  .mountain {
-    container-type: inline-size;
-    min-height: 0;
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    gap: 4px;
-  }
-  .mountain-name {
-    display: flex;
-    flex-direction: column-reverse;
-    align-items: center;
-    gap: 2px;
-  }
-  .mountain-number {
-    font-size: 26px;
-  }
-  .mountain-tokens {
-    width: auto;
-    height: 18px;
-    padding: 0 5px;
-    font-size: 9px;
-    border-width: 1px;
-  }
-  .ledges {
-    min-height: 0;
-    display: grid;
-    gap: 4px;
-    grid-auto-rows: calc((100% - 16px) / 5);
-    align-content: end;
-    filter: drop-shadow(2px 3px 0 hsl(var(--h) 30% 42%));
-  }
-  .ledge {
-    background: hsl(var(--h) 40% 70%);
-    mask:
-      var(--rag-top) top / 100% 6px no-repeat,
-      linear-gradient(#000 0 0) bottom / 100% calc(100% - 5.5px) no-repeat;
-  }
-  .ledge.summit {
-    background: var(--paper);
-    mask:
-      var(--peak-top) top / 100% 12px no-repeat,
-      linear-gradient(#000 0 0) bottom / 100% calc(100% - 11.5px) no-repeat;
-  }
-  .ledge.base {
-    mask: none;
-    background: rgb(251 246 236 / 0.35);
-    border: 2px dashed var(--tan-2);
-    border-radius: 4px;
-  }
-  .ledge .goat-piece {
-    width: clamp(16px, 46cqi, 34px);
-  }
-  .ledge:has(> :nth-child(2)) .goat-piece {
-    width: 44cqi;
-  }
-  .ledge:has(> :nth-child(3)) .goat-piece {
-    width: 31cqi;
-  }
-  .mountain.ready .ledges::after {
-    content: '';
-    position: absolute;
-    inset: 0 auto 0 50%;
-    width: 3px;
-    background: repeating-linear-gradient(0deg, var(--orange-hi) 0 7px, transparent 7px 12px);
-    animation: trail 900ms linear infinite;
-    pointer-events: none;
-  }
-  .ledges {
-    position: relative;
-  }
-  .expedition .climb {
-    min-height: 40px;
-    padding: 6px 0;
-    font-size: 15px;
-  }
-  /* Narrow columns show just the number; the verb stays in the accessible name. */
-  .climb-verb {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
+.board-flat .range {
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+}
+.board-flat .mountain {
+  container-type: inline-size;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 4px;
+}
+.board-flat .mountain-name {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 2px;
+}
+.board-flat .mountain-number {
+  font-size: 26px;
+}
+.board-flat .mountain-tokens {
+  width: auto;
+  height: 18px;
+  padding: 0 5px;
+  font-size: 9px;
+  border-width: 1px;
+}
+.board-flat .ledges {
+  min-height: 0;
+  display: grid;
+  gap: 4px;
+  grid-auto-rows: calc((100% - 16px) / 5);
+  /* Summits line up in one row, as on the table; the feet step down. */
+  align-content: start;
+  filter: drop-shadow(2px 3px 0 hsl(var(--h) 30% 42%));
+}
+.board-flat .ledge {
+  background: hsl(var(--h) 40% 70%);
+  mask:
+    var(--rag-top) top / 100% 6px no-repeat,
+    linear-gradient(#000 0 0) bottom / 100% calc(100% - 5.5px) no-repeat;
+}
+.board-flat .ledge.summit {
+  background: var(--paper);
+  mask:
+    var(--peak-top) top / 100% 12px no-repeat,
+    linear-gradient(#000 0 0) bottom / 100% calc(100% - 11.5px) no-repeat;
+}
+.board-flat .ledge.base {
+  mask: none;
+  background: rgb(251 246 236 / 0.35);
+  border: 2px dashed var(--tan-2);
+  border-radius: 4px;
+}
+.board-flat .ledge .goat-piece {
+  width: clamp(16px, 46cqi, 44px);
+}
+.board-flat .ledge:has(> :nth-child(2)) .goat-piece {
+  width: min(44cqi, 40px);
+}
+/* Up to four goats share a ledge two by two, so their initials stay about 9px or larger. */
+.board-flat .ledge:has(> :nth-child(5)) .goat-piece {
+  width: min(31cqi, 32px);
+}
+.board-flat .ledge .goat-initial {
+  font-size: 40px;
+}
+/* The playable mountain gets an orange outline around its whole column, as on the 3D table. */
+.board-flat .mountain.ready .ledges {
+  --o: var(--orange-hi);
+  filter: drop-shadow(2px 3px 0 hsl(var(--h) 30% 42%)) drop-shadow(3px 0 0 var(--o))
+    drop-shadow(-3px 0 0 var(--o)) drop-shadow(0 3px 0 var(--o)) drop-shadow(0 -3px 0 var(--o));
+  animation: ready-pulse 1.4s ease-in-out infinite;
+}
+@keyframes ready-pulse {
+  50% {
+    translate: 0 -3px;
   }
 }
-@keyframes trail {
-  to {
-    background-position: 0 -12px;
+.board-flat .ledges {
+  position: relative;
+}
+.expedition .board-flat .climb {
+  min-height: 40px;
+  padding: 6px 0;
+  font-size: 15px;
+}
+/* Narrow columns show just the number; the verb stays in the accessible name. */
+.board-flat .climb-verb {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+
+/* ---------- Isometric table-top: desktop, tablet, landscape ---------- */
+.board-iso .range {
+  /* Tile pitch: as large as the board allows. The diamond is about 9.2 tiles wide, 5.5 tall. */
+  --sy: 0.5774;
+  --u: min(calc(100cqw / 9.6), calc(100cqh / (var(--sy) * 9 + 0.5)));
+  --z: calc(var(--u) * 0.11);
+  --g: calc(var(--u) * 0.42);
+  position: absolute;
+  left: calc(50% + var(--u) * 0.4);
+  top: calc(50% + var(--u) * 0.2);
+  width: calc(6 * var(--u));
+  height: calc(6 * var(--u));
+  translate: -50% -50%;
+  transform: scaleY(var(--sy)) rotate(45deg);
+  display: grid;
+  grid-template-columns: repeat(6, var(--u));
+}
+.board-iso .mountain {
+  position: relative;
+  display: grid;
+  /* Summits line up along the far edge, as on the table; each plate sits at its own foot. */
+  grid-template-rows: auto var(--u);
+  align-content: start;
+}
+.board-iso .ledges {
+  grid-row: 1;
+  display: grid;
+  grid-auto-rows: var(--u);
+}
+/* A tile raised by its level; its side drops straight down on screen. */
+.board-iso .ledge {
+  --d: calc(var(--lv, 0) * var(--z) + var(--u) * 0.07);
+  --side: hsl(var(--h) 30% 45%);
+  margin: calc(var(--u) * 0.05);
+  border-radius: calc(var(--u) * 0.05);
+  background: hsl(var(--h) 40% 70%);
+  translate: calc(var(--lv, 0) * var(--z) * -1) calc(var(--lv, 0) * var(--z) * -1);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.25),
+    calc(var(--d) * 0.2) calc(var(--d) * 0.2) 0 var(--side),
+    calc(var(--d) * 0.4) calc(var(--d) * 0.4) 0 var(--side),
+    calc(var(--d) * 0.6) calc(var(--d) * 0.6) 0 var(--side),
+    calc(var(--d) * 0.8) calc(var(--d) * 0.8) 0 var(--side),
+    var(--d) var(--d) 0 var(--side),
+    calc(var(--d) + var(--u) * 0.06) calc(var(--d) + var(--u) * 0.06) calc(var(--u) * 0.1)
+      rgb(42 33 24 / 0.3);
+  gap: 0;
+}
+.board-iso .ledge.summit {
+  --side: #b9a984;
+  background: var(--paper);
+}
+.board-iso .ledge.base {
+  --lv: 0;
+  background: rgb(251 246 236 / 0.4);
+  box-shadow: none;
+  outline: 2px dashed var(--tan-2);
+  outline-offset: calc(var(--u) * -0.06);
+}
+.board-iso .mountain.ready .ledge:not(.base) {
+  outline: 3px dashed var(--orange-hi);
+  outline-offset: 3px;
+  animation: ready-glow 1.4s ease-in-out infinite;
+}
+@keyframes ready-glow {
+  50% {
+    outline-offset: 6px;
+  }
+}
+/* Number painted on the ground in front of each mountain. */
+.board-iso .mountain-name {
+  grid-row: 2;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: calc(var(--u) * 0.03);
+  margin: calc(var(--u) * 0.08);
+  border-radius: calc(var(--u) * 0.06);
+  background: var(--paper);
+  box-shadow:
+    calc(var(--u) * 0.04) calc(var(--u) * 0.04) 0 var(--tan),
+    calc(var(--u) * 0.08) calc(var(--u) * 0.08) calc(var(--u) * 0.1) rgb(42 33 24 / 0.2);
+}
+/* The mountain's point tokens, stacked on its plate; the top coin carries the number. */
+.board-iso .mountain-name {
+  --t: calc(var(--u) * 0.03);
+  position: relative;
+}
+.board-iso .token-stack {
+  display: block;
+  position: absolute;
+  inset: 0;
+}
+.board-iso .token-stack::before,
+.board-iso .token-stack > span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--u) * 0.54);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+.board-iso .token-stack::before {
+  content: '';
+  border: 2px dashed var(--tan-2);
+}
+.board-iso .token-stack > span {
+  transform: translate(calc(var(--i) * var(--t) * -1), calc(var(--i) * var(--t) * -1));
+  background: radial-gradient(
+    closest-side,
+    var(--paper) 62%,
+    hsl(var(--h) 40% 46%) 64% 70%,
+    hsl(var(--h) 45% 64%) 72%
+  );
+  box-shadow:
+    calc(var(--t) * 0.5) calc(var(--t) * 0.5) 0 hsl(var(--h) 32% 42%),
+    var(--t) var(--t) 0 hsl(var(--h) 30% 28%);
+  animation: coin-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--i) * 40ms);
+}
+.board-iso .token-stack > span:first-child {
+  box-shadow:
+    calc(var(--t) * 0.5) calc(var(--t) * 0.5) 0 hsl(var(--h) 32% 42%),
+    var(--t) var(--t) 0 hsl(var(--h) 30% 28%),
+    calc(var(--t) * 2) calc(var(--t) * 2) calc(var(--u) * 0.08) rgb(42 33 24 / 0.35);
+}
+@keyframes coin-in {
+  from {
+    opacity: 0;
+    transform: translate(
+      calc((var(--i) + 4) * var(--t) * -1),
+      calc((var(--i) + 4) * var(--t) * -1)
+    );
+  }
+}
+.board-iso .mountain-number {
+  position: relative;
+  font-size: calc(var(--u) * 0.4);
+  color: hsl(var(--h) 50% 20%);
+  translate: calc(max(0, var(--n) - 1) * var(--t) * -1) calc(max(0, var(--n) - 1) * var(--t) * -1);
+}
+.board-iso .mountain-tokens {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.board-iso .range .climb-left {
+  display: block;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.1;
+}
+/* Goats stand upright: undo the board's tilt, then stand on the tile. */
+.board-iso .range [data-goat] {
+  --s: atan(var(--sy));
+  width: var(--g);
+  transform: rotate(-45deg) scaleY(calc(1 / var(--sy))) translateY(-45%);
+}
+/* The meeple in the table's perspective: its side runs along the climb (up the mountain),
+   turned to face uphill, with its thickness receding along the other table axis.
+   --s is the angle a table edge makes with the horizontal on screen. */
+.board-iso .range .goat-body {
+  transform-box: view-box;
+  transform-origin: 52px 98px;
+  transform: skewY(calc(var(--s) * -1)) scaleX(cos(var(--s)));
+}
+.board-iso .range .goat-turn {
+  transform-box: view-box;
+  transform-origin: 52px 0;
+  transform: scaleX(-1);
+}
+.board-iso .range .goat-edge {
+  transform: translate(calc(var(--i) * 2.6px), calc(var(--i) * -5.2px * sin(var(--s))));
+}
+.board-iso .range .goat-initial {
+  transform: translateX(-8px);
+}
+.board-iso .range .goat-shadow {
+  display: inline;
+  fill: rgb(42 33 24 / 0.26);
+  transform-box: view-box;
+  transform-origin: 52px 99px;
+  transform: translate(4px, -4px) rotate(calc(var(--s) * -1));
+}
+/* Several goats on one tile stand side by side across the screen, the rest one step behind,
+   so every initial stays visible. Cells are tile thirds; (row, col) sums set the depth. */
+.board-iso .ledge {
+  display: grid;
+  grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
+  place-items: center;
+}
+.board-iso .ledge > .goat-piece {
+  z-index: 1;
+  grid-area: 2 / 2;
+}
+.board-iso .ledge > .goat-piece:not(:only-child) {
+  width: calc(var(--u) * 0.32);
+}
+.board-iso .ledge > .goat-piece:nth-child(2) {
+  grid-area: 1 / 3;
+}
+.board-iso .ledge > .goat-piece:nth-child(3) {
+  grid-area: 3 / 1;
+}
+.board-iso .ledge > .goat-piece:nth-child(4) {
+  grid-area: 1 / 2;
+  z-index: 0;
+}
+.board-iso .ledge > .goat-piece:nth-child(5) {
+  grid-area: 2 / 1;
+  z-index: 0;
+}
+/* Buttons stay flat and upright, in front of their mountain. */
+.expedition .board-iso .range .climb {
+  position: absolute;
+  left: 50%;
+  top: calc((var(--k) + 1.4) * var(--u));
+  translate: -50% -50%;
+  transform: rotate(-45deg) scaleY(calc(1 / var(--sy)));
+  width: calc(var(--u) * 0.78);
+  min-width: 44px;
+  padding: 4px 2px;
+  border-radius: 999px;
+  font-size: clamp(11px, calc(var(--u) * 0.13), 14px);
+  background: var(--paper-2);
+  box-shadow:
+    inset 0 0 0 2px var(--tan-2),
+    2px 3px 0 var(--tan);
+}
+.expedition .board-iso .range .climb:not(:disabled):hover,
+.expedition .board-iso .range .climb:not(:disabled):active {
+  translate: -50% -50%;
+}
+.expedition .board-iso .range .mountain.ready .climb {
+  width: auto;
+  padding: 4px 12px;
+}
+.board-iso .range .mountain:not(.ready) .climb-verb {
+  display: none;
+}
+/* Tall boards (portrait tablets) look more top-down so the board fills the height. */
+@container (aspect-ratio < 1.25) {
+  .board-iso .range {
+    --sy: 0.85;
+  }
+}
+/* A 3D board squeezed onto a portrait phone: buttons show just the number (2D is the default there). */
+@container (max-width: 480px) and (aspect-ratio < 1.25) {
+  .board-iso .range .climb-left {
+    display: none;
+  }
+}
+@container (min-width: 1000px) {
+  .board-iso .range .mountain:not(.ready) .climb-verb {
+    display: inline;
   }
 }
 
-/* ---------- Isometric table-top: desktop, tablet, landscape ---------- */
-@media (min-width: 700px), (orientation: landscape) {
-  .range {
-    /* Tile pitch: as large as the board allows. The diamond is about 9.2 tiles wide, 5.5 tall. */
-    --sy: 0.5774;
-    --u: min(calc(100cqw / 9.6), calc(100cqh / (var(--sy) * 9 + 0.5)));
-    --z: calc(var(--u) * 0.11);
-    --g: calc(var(--u) * 0.42);
-    position: absolute;
-    left: calc(50% + var(--u) * 0.4);
-    top: calc(50% + var(--u) * 0.2);
-    width: calc(6 * var(--u));
-    height: calc(6 * var(--u));
-    translate: -50% -50%;
-    transform: scaleY(var(--sy)) rotate(45deg);
-    display: grid;
-    grid-template-columns: repeat(6, var(--u));
-  }
-  .mountain {
-    position: relative;
-    display: grid;
-    grid-template-rows: calc(5 * var(--u)) var(--u);
-  }
-  .ledges {
-    grid-row: 1;
-    display: grid;
-    grid-auto-rows: var(--u);
-    align-content: end;
-  }
-  /* A tile raised by its level; its side drops straight down on screen. */
-  .ledge {
-    --d: calc(var(--lv, 0) * var(--z) + var(--u) * 0.07);
-    --side: hsl(var(--h) 30% 45%);
-    margin: calc(var(--u) * 0.05);
-    border-radius: calc(var(--u) * 0.05);
-    background: hsl(var(--h) 40% 70%);
-    translate: calc(var(--lv, 0) * var(--z) * -1) calc(var(--lv, 0) * var(--z) * -1);
-    box-shadow:
-      inset 0 0 0 1px rgb(255 255 255 / 0.25),
-      calc(var(--d) * 0.2) calc(var(--d) * 0.2) 0 var(--side),
-      calc(var(--d) * 0.4) calc(var(--d) * 0.4) 0 var(--side),
-      calc(var(--d) * 0.6) calc(var(--d) * 0.6) 0 var(--side),
-      calc(var(--d) * 0.8) calc(var(--d) * 0.8) 0 var(--side),
-      var(--d) var(--d) 0 var(--side),
-      calc(var(--d) + var(--u) * 0.06) calc(var(--d) + var(--u) * 0.06) calc(var(--u) * 0.1)
-        rgb(42 33 24 / 0.3);
-    gap: 0;
-  }
-  .ledge.summit {
-    --side: #b9a984;
-    background: var(--paper);
-  }
-  .ledge.base {
-    --lv: 0;
-    background: rgb(251 246 236 / 0.4);
-    box-shadow: none;
-    outline: 2px dashed var(--tan-2);
-    outline-offset: calc(var(--u) * -0.06);
-  }
-  .mountain.ready .ledge:not(.base) {
-    outline: 3px dashed var(--orange-hi);
-    outline-offset: 3px;
-    animation: ready-glow 1.4s ease-in-out infinite;
-  }
-  @keyframes ready-glow {
-    50% {
-      outline-offset: 6px;
-    }
-  }
-  /* Number painted on the ground in front of each mountain. */
-  .mountain-name {
-    grid-row: 2;
-    display: grid;
-    place-content: center;
-    justify-items: center;
-    gap: calc(var(--u) * 0.03);
-    margin: calc(var(--u) * 0.08);
-    border-radius: calc(var(--u) * 0.06);
-    background: var(--paper);
-    box-shadow:
-      calc(var(--u) * 0.04) calc(var(--u) * 0.04) 0 var(--tan),
-      calc(var(--u) * 0.08) calc(var(--u) * 0.08) calc(var(--u) * 0.1) rgb(42 33 24 / 0.2);
-  }
-  .mountain-number {
-    font-size: calc(var(--u) * 0.46);
-  }
-  .mountain-tokens {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
-  .range .climb-left {
-    display: block;
-    font-size: 10px;
-    font-weight: 500;
-    line-height: 1.1;
-  }
-  /* Goats stand upright: undo the board's tilt, then stand on the tile. */
-  .range [data-goat] {
-    width: var(--g);
-    transform: rotate(-45deg) scaleY(calc(1 / var(--sy))) translateY(-45%);
-  }
-  /* Several goats on one tile stand side by side across the screen, the rest one step behind,
-     so every initial stays visible. Cells are tile thirds; (row, col) sums set the depth. */
-  .ledge {
-    display: grid;
-    grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
-    place-items: center;
-  }
-  .ledge > .goat-piece {
-    z-index: 1;
-    grid-area: 2 / 2;
-  }
-  .ledge > .goat-piece:not(:only-child) {
-    width: calc(var(--u) * 0.32);
-  }
-  .ledge > .goat-piece:nth-child(2) {
-    grid-area: 1 / 3;
-  }
-  .ledge > .goat-piece:nth-child(3) {
-    grid-area: 3 / 1;
-  }
-  .ledge > .goat-piece:nth-child(4) {
-    grid-area: 1 / 2;
-    z-index: 0;
-  }
-  .ledge > .goat-piece:nth-child(5) {
-    grid-area: 2 / 1;
-    z-index: 0;
-  }
-  /* Buttons stay flat and upright, in front of their mountain. */
-  .expedition .range .climb {
-    position: absolute;
-    left: 50%;
-    top: calc(6 * var(--u) + var(--u) * 0.4);
-    translate: -50% -50%;
-    transform: rotate(-45deg) scaleY(calc(1 / var(--sy)));
-    width: calc(var(--u) * 0.78);
-    min-width: 44px;
-    padding: 4px 2px;
-    border-radius: 999px;
-    font-size: clamp(11px, calc(var(--u) * 0.13), 14px);
-    background: var(--paper-2);
-    box-shadow:
-      inset 0 0 0 2px var(--tan-2),
-      2px 3px 0 var(--tan);
-  }
-  .expedition .range .climb:not(:disabled):hover,
-  .expedition .range .climb:not(:disabled):active {
-    translate: -50% -50%;
-  }
-  .expedition .range .mountain.ready .climb {
-    width: auto;
-    padding: 4px 12px;
-  }
-  .range .mountain:not(.ready) .climb-verb {
-    display: none;
-  }
-  /* Tall boards (portrait tablets) look more top-down so the board fills the height. */
-  @container (aspect-ratio < 1.25) {
-    .range {
-      --sy: 0.85;
-    }
-  }
-  @container (min-width: 1000px) {
-    .range .mountain:not(.ready) .climb-verb {
-      display: inline;
-    }
-  }
-}
 
 .climb-left {
   display: none;
@@ -721,16 +867,25 @@
   gap: 10px;
 }
 .play-bonus li {
+  /* A thick coin lying on the table, seen at the board's angle: an ellipse with a stacked rim. */
+  --c: 52px;
   position: relative;
-  width: 52px;
-  height: 52px;
+  width: var(--c);
+  height: calc(var(--c) * 0.64);
+  margin-bottom: 6px;
   display: grid;
   place-content: center;
   border-radius: 50%;
-  background: var(--gold);
-  border: 2px dashed var(--gold-deep);
-  box-shadow: 2px 3px 0 var(--gold-deep);
+  background: radial-gradient(closest-side, var(--gold) 72%, #e8c25c 74% 80%, var(--gold) 82%);
+  border: 1px solid var(--gold-deep);
+  box-shadow:
+    0 1.5px 0 var(--gold-deep),
+    0 3px 0 #a07c22,
+    0 4.5px 0 var(--gold-deep),
+    0 6px 0 #8a6a1c,
+    0 12px 8px -4px rgb(42 33 24 / 0.35);
   font: 900 22px/1 var(--display);
+  transition: translate 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .play-bonus li small {
   position: absolute;
@@ -745,8 +900,11 @@
   color: var(--ink-2);
 }
 .play-bonus li.claimed {
-  background: var(--paper-2);
-  border-color: var(--tan-2);
+  /* Only the coin's dashed outline is left on the table. */
+  margin-bottom: 0;
+  translate: 0 6px;
+  background: rgb(239 228 207 / 0.6);
+  border: 2px dashed var(--tan-2);
   box-shadow: none;
   color: #9a8662;
 }
@@ -983,14 +1141,12 @@
     display: none;
   }
   .play-bonus li {
-    width: 44px;
-    height: 44px;
+    --c: 46px;
     font-size: 18px;
   }
-  .collected > span {
-    width: 18px;
-    height: 18px;
-    font-size: 9px;
+  .collected > span:not(.sr-only) {
+    --chip: 22px;
+    font-size: 11px;
   }
   .play-players .goat-piece {
     width: 30px;
@@ -1072,12 +1228,15 @@
   }
   .play-tools {
     justify-content: start;
+    flex-wrap: wrap;
     gap: 6px;
   }
+  /* Round info gets its own line so the tool buttons fit beside the board switch. */
   .play-meta {
-    flex: 1;
+    flex: 1 0 100%;
     min-width: 0;
     overflow: hidden;
+    white-space: nowrap;
     text-overflow: ellipsis;
     font-size: 11px;
   }
@@ -1112,7 +1271,7 @@
     display: none;
   }
   .who-name {
-    font-size: 10px;
+    font-size: 12px;
   }
   .who-name small {
     display: none;
@@ -1121,15 +1280,15 @@
     gap: 2px;
   }
   .collected {
-    min-height: 15px;
+    min-height: 20px;
   }
-  .collected > span:not(.has) {
+  .collected > span:not(.has, .bonus-chip, .sr-only) {
     display: none;
   }
-  .collected > span.has {
-    width: 15px;
-    height: 15px;
-    font-size: 8px;
+  .collected > span.has,
+  .collected > span.bonus-chip {
+    --chip: 20px;
+    font-size: 11px;
   }
   .turn-tag {
     top: -8px;
@@ -1176,10 +1335,8 @@
     gap: 8px;
   }
   .play-bonus li {
-    width: 34px;
-    height: 34px;
+    --c: 40px;
     font-size: 15px;
-    border-width: 1px;
   }
   .play-bonus li small {
     display: none;
@@ -1213,10 +1370,40 @@
   .expedition .play-bonus h2 {
     display: none;
   }
+  .play-tools {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  /* Short phones: tighter cards and labels leave the board room. */
+  .play-players li {
+    padding-block: 4px;
+    row-gap: 2px;
+  }
+  .collected > span.has,
+  .collected > span.bonus-chip {
+    --chip: 18px;
+    font-size: 10px;
+  }
+  .collected {
+    min-height: 18px;
+  }
+  .board-flat .mountain-number {
+    font-size: 20px;
+  }
+  .expedition .play .tool,
+  .expedition .play .view-switch .tool {
+    padding: 6px 7px;
+    min-width: 0;
+  }
 }
 
 /* ---------- Landscape phones: board on the left, everything else in a side column ---------- */
 @media (orientation: landscape) and (max-height: 520px) {
+  .expedition .board-iso .range .climb {
+    top: calc((var(--k) + 1.75) * var(--u));
+    padding: 2px 6px;
+    line-height: 1.1;
+  }
   .expedition:has(.play) .expedition-header {
     margin-bottom: 10px;
     padding-top: max(4px, env(safe-area-inset-top));
@@ -1279,13 +1466,13 @@
   .play-players li.active {
     translate: 0 -2px;
   }
-  .collected > span:not(.has) {
+  .collected > span:not(.has, .bonus-chip, .sr-only) {
     display: none;
   }
-  .collected > span.has {
-    width: 15px;
-    height: 15px;
-    font-size: 8px;
+  .collected > span.has,
+  .collected > span.bonus-chip {
+    --chip: 20px;
+    font-size: 11px;
   }
   .play-players .goat-piece {
     width: 24px;
@@ -1343,8 +1530,7 @@
     display: none;
   }
   .play-bonus li {
-    width: 32px;
-    height: 32px;
+    --c: 40px;
     font-size: 14px;
   }
   .play-bonus li small {
@@ -1358,6 +1544,9 @@
 }
 
 /* Stroke icons inherit the text colour and sit on the text baseline. */
+.climb .icon {
+  margin-left: 0.2em;
+}
 .icon {
   width: 1.05em;
   height: 1.05em;
@@ -1367,4 +1556,15 @@
   stroke-width: 2.4;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* Wide 2D columns (2D on a desktop) have room for the verb again. */
+@container (min-width: 150px) {
+  .board-flat .climb-verb {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+  }
 }

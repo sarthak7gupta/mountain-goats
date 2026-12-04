@@ -7,6 +7,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from 'react';
 import { GameEngine } from '../game';
 import type { CellNumber, GameState, PlayerColor } from '../models';
@@ -18,6 +19,31 @@ import { Icon } from './Icon';
 import './PlayScreen.css';
 
 const MOUNTAINS = [5, 6, 7, 8, 9, 10] as const;
+
+type BoardView = 'flat' | 'iso';
+const VIEW_KEY = 'mountain-goats-board-view';
+const PORTRAIT_PHONE = '(max-width: 699px) and (orientation: portrait)';
+
+/** Flat columns on portrait phones, the 3D table elsewhere, unless the player picked one. */
+function useBoardView(): [BoardView, (view: BoardView) => void] {
+  const phone = useSyncExternalStore(
+    (onChange) => {
+      const query = typeof matchMedia === 'function' ? matchMedia(PORTRAIT_PHONE) : null;
+      query?.addEventListener('change', onChange);
+      return () => query?.removeEventListener('change', onChange);
+    },
+    () => typeof matchMedia === 'function' && matchMedia(PORTRAIT_PHONE).matches
+  );
+  const [picked, setPicked] = useState<BoardView | null>(() => {
+    const saved = globalThis.localStorage?.getItem(VIEW_KEY);
+    return saved === 'flat' || saved === 'iso' ? saved : null;
+  });
+  const pick = (view: BoardView) => {
+    setPicked(view);
+    globalThis.localStorage?.setItem(VIEW_KEY, view);
+  };
+  return [picked ?? (phone ? 'flat' : 'iso'), pick];
+}
 /** Pip positions on a 3×3 grid for each die face. */
 const PIPS: Record<number, number[]> = {
   1: [4],
@@ -81,6 +107,7 @@ export default function PlayScreen({
   const board = useRef<HTMLElement>(null);
   const journal = useRef<HTMLDialogElement>(null);
   const scenicSheet = useRef<HTMLDialogElement>(null);
+  const [view, setView] = useBoardView();
   useGoatHops(board, change);
 
   const current = game.players[game.currentPlayerIndex];
@@ -193,6 +220,20 @@ export default function PlayScreen({
         </div>
         <div className="play-tools">
           <p className="play-meta">{status}</p>
+          <fieldset className="view-switch">
+            <legend className="sr-only">Board view</legend>
+            {(['flat', 'iso'] as const).map((v) => (
+              <button
+                key={v}
+                type="button"
+                className="tool"
+                aria-pressed={view === v}
+                onClick={() => setView(v)}
+              >
+                {v === 'flat' ? '2D' : '3D'}
+              </button>
+            ))}
+          </fieldset>
           {scenic && (
             <button
               type="button"
@@ -251,16 +292,27 @@ export default function PlayScreen({
                     <span className="collected">
                       <span className="sr-only">Tokens: </span>
                       {MOUNTAINS.map((m) => {
-                        const has = game.pointTokens.some(
+                        const count = game.pointTokens.filter(
                           (t) => t.claimedBy === i && t.value === m
-                        );
+                        ).length;
                         return (
-                          <span key={m} className={has ? 'has' : ''}>
+                          <span key={m} className={`m-${m} ${count ? 'has' : ''}`}>
                             {m}
-                            <span className="sr-only">{has ? ' collected' : ' missing'}</span>
+                            {count > 1 && <sup aria-hidden="true">{count}</sup>}
+                            <span className="sr-only">
+                              {count ? `, ${count} collected` : ', none yet'}
+                            </span>
                           </span>
                         );
                       })}
+                      {game.bonusTokens
+                        .filter((t) => t.claimedBy === i)
+                        .map((t) => (
+                          <span key={`bonus-${t.value}`} className="bonus-chip">
+                            {t.value}
+                            <span className="sr-only"> set bonus</span>
+                          </span>
+                        ))}
                     </span>
                   </span>
                   <span className="score">
@@ -277,7 +329,7 @@ export default function PlayScreen({
         </ol>
       </section>
 
-      <section className="play-board" aria-labelledby="board-title" ref={board}>
+      <section className={`play-board board-${view}`} aria-labelledby="board-title" ref={board}>
         <h2 id="board-title" className="sr-only">
           Mountains
         </h2>
@@ -294,9 +346,19 @@ export default function PlayScreen({
               <li
                 key={m}
                 className={`mountain m-${m} ${climbable && canAct ? 'ready' : ''}`}
+                style={{ '--k': ledges.length + 1 } as CSSProperties}
                 aria-labelledby={`mountain-${m}`}
               >
-                <h3 id={`mountain-${m}`} className="mountain-name">
+                <h3
+                  id={`mountain-${m}`}
+                  className="mountain-name"
+                  style={{ '--n': left } as CSSProperties}
+                >
+                  <span className="token-stack" aria-hidden="true">
+                    {Array.from({ length: left }, (_, i) => (
+                      <span key={i} style={{ '--i': i } as CSSProperties} />
+                    ))}
+                  </span>
                   <span className="mountain-number">{m}</span>
                   <span className="mountain-tokens">
                     {left} left
