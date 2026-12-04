@@ -25,7 +25,7 @@ function load(): Saved | null {
 /** Pass & play on one device: same screen and rules as online rooms, saved in this browser. */
 export default function LocalGame({ onExit }: { onExit: () => void }) {
   const [saved, setSaved] = useState<Saved | null>(load);
-  const [names, setNames] = useState(['', '']);
+  const [names, setNames] = useState(['Player 1', 'Player 2']);
   const [bigMountain, setBig] = useState(false);
   const [greenValley, setValley] = useState(false);
   const [error, setError] = useState('');
@@ -95,6 +95,8 @@ export default function LocalGame({ onExit }: { onExit: () => void }) {
                   maxLength={24}
                   required
                   autoComplete="off"
+                  // The default name is selected on focus, so typing replaces it.
+                  onFocus={(e) => e.currentTarget.select()}
                   onChange={(e) =>
                     setNames(names.map((old, j) => (j === i ? e.target.value : old)))
                   }
@@ -113,7 +115,11 @@ export default function LocalGame({ onExit }: { onExit: () => void }) {
             </div>
           ))}
           {names.length < 5 && (
-            <button type="button" className="secondary" onClick={() => setNames([...names, ''])}>
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => setNames([...names, `Player ${names.length + 1}`])}
+            >
               + Add player
             </button>
           )}

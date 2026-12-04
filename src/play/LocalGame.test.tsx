@@ -7,6 +7,9 @@ afterEach(() => localStorage.clear());
 it('sets up a pass-and-play game, passes the turn and resumes after a reload', () => {
   const { unmount } = render(<LocalGame onExit={vi.fn()} />);
   const start = screen.getByRole('button', { name: 'Start with 2 players' });
+  // Seats start as "Player 1", "Player 2"; a blank name blocks the start.
+  expect(screen.getByLabelText('Player 1')).toHaveValue('Player 1');
+  fireEvent.change(screen.getByLabelText('Player 1'), { target: { value: ' ' } });
   expect(start).toBeDisabled();
   fireEvent.change(screen.getByLabelText('Player 1'), { target: { value: 'Ann' } });
   fireEvent.change(screen.getByLabelText('Player 2'), { target: { value: 'Bo' } });

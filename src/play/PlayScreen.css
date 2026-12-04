@@ -357,7 +357,10 @@
 .board-flat .range {
   height: 100%;
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  /* Columns grow only to about a square tile (ledge rows share the height left after the
+     labels and buttons), then the board centres instead of stretching. */
+  grid-template-columns: repeat(6, minmax(0, calc((100cqh - 130px) / 5 * 1.15)));
+  justify-content: center;
   gap: 5px;
 }
 .board-flat .mountain {
@@ -1026,14 +1029,23 @@
   margin-bottom: 16px;
 }
 
-/* A new roll's tray dice appear as the thrown dice fly in and land on them. */
-.tray.arriving .die-slot {
-  animation: die-arrive 160ms ease-out calc(1.65s + var(--i) * 70ms) backwards;
+/* A new roll's tray dice wait, hidden, until a thrown die lands on them (DiceRoll adds
+   .arrived); a timer shows them anyway if that never happens. */
+.tray.arriving .die-slot:not(.arrived) {
+  opacity: 0;
+  animation: die-reveal 1ms linear 4s forwards;
 }
-@keyframes die-arrive {
+@keyframes die-reveal {
+  to {
+    opacity: 1;
+  }
+}
+.tray.arriving .die-slot.arrived .die {
+  animation: die-land 220ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+@keyframes die-land {
   from {
-    opacity: 0;
-    scale: 0.9;
+    translate: 0 -3px;
   }
 }
 
@@ -1045,16 +1057,12 @@
   overflow: hidden;
   pointer-events: none;
   perspective: 900px;
-  animation: dice-fade 1.95s linear forwards;
+  /* Only a safety timer: DiceRoll clears the dice once they reach the tray. */
+  animation: dice-timer 4s linear forwards;
 }
-/* Gone the moment the dice reach the tray, where the real dice appear (see .tray.arriving). */
-@keyframes dice-fade {
-  0%,
-  99% {
+@keyframes dice-timer {
+  to {
     opacity: 1;
-  }
-  100% {
-    opacity: 0;
   }
 }
 .thrown {
@@ -1601,4 +1609,48 @@
     flex: 0 0 44px;
     padding-inline: 0;
   }
+}
+
+/* The player whose turn it is: their goats get an orange outline, stand on an orange
+   halo and breathe. */
+.goat-piece.turn {
+  /* White ring, then orange: reads on every goat colour, the red and white ones included. */
+  filter: drop-shadow(1.2px 0 0 #fff) drop-shadow(-1.2px 0 0 #fff) drop-shadow(0 1.2px 0 #fff)
+    drop-shadow(0 -1.2px 0 #fff) drop-shadow(1.5px 0 0 var(--orange-hi))
+    drop-shadow(-1.5px 0 0 var(--orange-hi)) drop-shadow(0 1.5px 0 var(--orange-hi))
+    drop-shadow(0 -1.5px 0 var(--orange-hi)) drop-shadow(0 3px 3px rgb(42 33 24 / 0.35));
+  animation: goat-breathe 1.6s ease-in-out infinite;
+}
+.goat-piece.turn .goat-shadow {
+  display: inline;
+  fill: color-mix(in srgb, var(--orange-hi) 55%, transparent);
+}
+@keyframes goat-breathe {
+  50% {
+    translate: 0 -2px;
+  }
+}
+
+/* A mountain with no point tokens left: its button greys out (it can still be climbed). */
+.expedition .play-board .mountain.spent:not(.ready) .climb {
+  opacity: 0.55;
+  filter: grayscale(1);
+}
+.mountain.spent .mountain-tokens {
+  opacity: 0.55;
+}
+
+/* Goats sent to Green Valley, shown on the Scenic route button so they never just vanish. */
+/* Goats waiting in Green Valley, on a green pill so even the white goat shows. */
+.valley-badge {
+  display: inline-flex;
+  margin-left: 8px;
+  padding: 1px 6px 1px 8px;
+  border-radius: 999px;
+  background: var(--teal);
+  vertical-align: middle;
+}
+.valley-badge .goat-piece {
+  width: 20px;
+  margin-left: -3px;
 }

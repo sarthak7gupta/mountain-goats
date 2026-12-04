@@ -15,8 +15,29 @@ import './MultiplayerApp.css';
 
 const key = 'mountain-goats-seat-v1';
 const loopback = /^(localhost|127\.\d+\.\d+\.\d+|\[::1\])$/;
+/** Client routes, relative to wherever the app is mounted (`/` or `/mountain-goats/`). */
+type Route = '' | 'pass-and-play' | 'game';
+const ROUTE = /(?:pass-and-play|game)\/?$/;
+const homePath = () => location.pathname.replace(ROUTE, '');
+function go(route: Route, replace = false) {
+  const path = homePath() + route;
+  if (path === location.pathname) return;
+  // An online game keeps its ?room= so the address stays shareable.
+  history[replace ? 'replaceState' : 'pushState'](null, '', path + location.search);
+}
+const onPassAndPlay = () => /pass-and-play\/?$/.test(location.pathname);
+
 export default function MultiplayerApp() {
-  const [offline, setOffline] = useState(false);
+  const [offline, setOfflineState] = useState(onPassAndPlay);
+  const setOffline = (on: boolean) => {
+    setOfflineState(on);
+    go(on ? 'pass-and-play' : '');
+  };
+  useEffect(() => {
+    const sync = () => setOfflineState(onPassAndPlay());
+    addEventListener('popstate', sync);
+    return () => removeEventListener('popstate', sync);
+  }, []);
   const [name, setName] = useState('');
   const [invited] = useState(
     () => new URLSearchParams(location.search).get('room')?.toUpperCase() || ''
@@ -73,6 +94,12 @@ export default function MultiplayerApp() {
       .catch(() => setAvailable(false))
       .finally(() => setConfigured(true));
   }, []);
+  // In a room: /game. Without one (left, expired, or opened /game cold): back home.
+  useEffect(() => {
+    if (offline) return;
+    if (session) go('game');
+    else if (configured && ROUTE.test(location.pathname)) go('', true);
+  }, [session, configured, offline]);
   const game = room?.state ?? null;
   const myTurn = !!game && !game.gameOver && game.currentPlayerIndex === room?.you;
   useEffect(() => {
@@ -131,7 +158,7 @@ export default function MultiplayerApp() {
   // Opened on the host itself: invite with an address other devices can reach.
   const inviteOrigin =
     loopback.test(location.hostname) && lanUrls[0] ? lanUrls[0] : location.origin;
-  const invite = room ? `${inviteOrigin}${location.pathname}?room=${room.code}` : '';
+  const invite = room ? `${inviteOrigin}${homePath()}?room=${room.code}` : '';
   return (
     <div className="expedition">
       <GoatDefs />
@@ -139,7 +166,7 @@ export default function MultiplayerApp() {
         Skip to game
       </a>
       <header className="expedition-header">
-        <a href={location.pathname} className="brand">
+        <a href={homePath()} className="brand">
           <Goat color={GOAT_COLORS.yellow} initial="" className="brand-mark" />
           Mountain Goats
         </a>

@@ -20,18 +20,27 @@ const SHOW: Record<number, [number, number]> = {
   6: [0, 180],
 };
 
-function reducedMotion(): boolean {
+export function reducedMotion(): boolean {
   return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-/** After landing, a die flies to its place in the tray and shrinks or grows to fit it. */
-function flyTo(el: HTMLElement, to: Element | null | undefined) {
-  if (!to || typeof el.animate !== 'function') return;
+/** Pause on the landed dice so the roll can be read before they fly to the tray. */
+const HOLD_MS = 280;
+
+/**
+ * Fly a landed die onto its tray die, matching its size, then hand over: the thrown
+ * die vanishes as the tray die appears (`.arrived`). Calls `done` either way.
+ */
+function flyTo(el: HTMLElement, to: Element | null | undefined, done: () => void) {
+  const slot = to?.closest('.die-slot');
+  const arrive = () => {
+    el.style.opacity = '0';
+    slot?.classList.add('arrived');
+    done();
+  };
   const a = el.getBoundingClientRect();
-  const b = to.getBoundingClientRect();
-  if (!a.width) return;
-  // The throw stays inside the board; the flight leaves it for the tray.
-  if (el.parentElement) el.parentElement.style.overflow = 'visible';
+  const b = to?.getBoundingClientRect();
+  if (!b || !a.width || typeof el.animate !== 'function') return arrive();
   el.animate(
     [
       { translate: '0 0', scale: '1' },
@@ -40,16 +49,17 @@ function flyTo(el: HTMLElement, to: Element | null | undefined) {
         scale: `${b.width / a.width}`,
       },
     ],
-    { duration: 420, easing: 'cubic-bezier(0.5, 0, 0.2, 1)', fill: 'forwards' }
-  );
+    { duration: 440, easing: 'cubic-bezier(0.45, 0, 0.15, 1)', fill: 'forwards' }
+  ).onfinish = arrive;
 }
 
 /**
  * Dice thrown across the board whenever `rollKey` changes (a new roll), tumbling
- * in 3D with CSS and landing face up on `values`, then flying into the tray
- * (`trayDie(i)` gives each die's place there). Purely decorative: the roll is
- * announced through the game log and the dice tray stays the control. Not shown
- * for the roll already on screen when the page opens, nor with reduced motion.
+ * in 3D with CSS and landing face up on `values`. Once all have landed they fly
+ * together into the tray (`trayDie(i)` gives each die's place there) and become
+ * its dice. Purely decorative: the roll is announced through the game log and the
+ * dice tray stays the control. Not shown for the roll already on screen when the
+ * page opens, nor with reduced motion.
  */
 export default function DiceRoll({
   values,
@@ -62,14 +72,38 @@ export default function DiceRoll({
 }) {
   const first = useRef(rollKey);
   const [finished, setFinished] = useState<string | null>(null);
+  const landed = useRef(new Set<number>());
+  const arrived = useRef(0);
+  const counting = useRef(rollKey);
+  if (counting.current !== rollKey) {
+    counting.current = rollKey;
+    landed.current = new Set();
+    arrived.current = 0;
+  }
   if (rollKey === first.current || finished === rollKey || reducedMotion()) return null;
+  const finish = () => {
+    // Whatever happened to the flight, the tray dice must end up visible.
+    for (let i = 0; i < values.length; i++)
+      trayDie?.(i)?.closest('.die-slot')?.classList.add('arrived');
+    setFinished(rollKey);
+  };
+  const flyAll = (root: HTMLElement) => {
+    root.style.overflow = 'visible'; // The throw stays inside the board; the flight leaves it.
+    root.querySelectorAll<HTMLElement>('.thrown').forEach((el, i) => {
+      flyTo(el, trayDie?.(i), () => {
+        arrived.current += 1;
+        if (arrived.current === values.length) finish();
+      });
+    });
+  };
   return (
     <div
       key={rollKey}
       className="dice-roll"
       aria-hidden="true"
       onAnimationEnd={(e) => {
-        if (e.target === e.currentTarget) setFinished(rollKey);
+        // A safety timer (see .dice-roll): never leave dice on the board.
+        if (e.target === e.currentTarget) finish();
       }}
     >
       {values.map((value, i) => {
@@ -89,9 +123,13 @@ export default function DiceRoll({
             style={style}
             onAnimationEnd={(e) => {
               if (e.animationName !== 'dice-throw') return;
+              e.stopPropagation();
               // Landed: only the rolled face stays, so the die reads as flat as the tray's.
               e.currentTarget.classList.add('landed');
-              flyTo(e.currentTarget, trayDie?.(i));
+              landed.current.add(i);
+              const root = e.currentTarget.parentElement;
+              if (root && landed.current.size === values.length)
+                setTimeout(() => flyAll(root), HOLD_MS);
             }}
           >
             <div className="cube">

@@ -742,7 +742,9 @@ export class GameEngine {
     this.removeGoat(`mountain:${mountain}`);
     this.state.valley ||= [];
     this.state.valley.push({ color, mountain });
-    this.addLog(`Moved a goat from ${mountain} to Green Valley`);
+    this.addLog(
+      `${this.getCurrentPlayer().name}'s goat left the empty summit of ${mountain} for Green Valley`
+    );
   }
 
   expansionScores(): number[] {

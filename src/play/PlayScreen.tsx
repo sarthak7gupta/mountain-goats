@@ -13,7 +13,7 @@ import { GameEngine } from '../game';
 import type { CellNumber, GameState, PlayerColor } from '../models';
 import type { Action } from '../multiplayer';
 import { useGoatHops } from '../useGoatHops';
-import DiceRoll from './DiceRoll';
+import DiceRoll, { reducedMotion } from './DiceRoll';
 import { Goat } from './Goat';
 import { Icon } from './Icon';
 import './PlayScreen.css';
@@ -140,6 +140,8 @@ export default function PlayScreen({
       color={GOAT_COLORS[color]}
       initial={initials[color] || '?'}
       label={label}
+      // The goats of the player whose turn it is glow on the board.
+      className={place && !game.gameOver && color === current.color ? 'turn' : ''}
       data-goat={place}
       data-step={step}
     />
@@ -251,6 +253,19 @@ export default function PlayScreen({
               onClick={() => scenicSheet.current?.showModal?.()}
             >
               Scenic route
+              {!!game.valley?.length && (
+                <span className="valley-badge">
+                  {game.valley.map((g, i) => (
+                    <Goat
+                      // biome-ignore lint/suspicious/noArrayIndexKey: Valley goats are an ordered list.
+                      key={i}
+                      color={GOAT_COLORS[g.color]}
+                      initial={initials[g.color] || '?'}
+                    />
+                  ))}
+                  <span className="sr-only">, {game.valley.length} in Green Valley</span>
+                </span>
+              )}
             </button>
           )}
           <button
@@ -355,7 +370,7 @@ export default function PlayScreen({
             return (
               <li
                 key={m}
-                className={`mountain m-${m} ${climbable && canAct ? 'ready' : ''}`}
+                className={`mountain m-${m} ${climbable && canAct ? 'ready' : ''} ${left ? '' : 'spent'}`}
                 style={{ '--k': ledges.length + 1 } as CSSProperties}
                 aria-labelledby={`mountain-${m}`}
               >
@@ -428,7 +443,7 @@ export default function PlayScreen({
           <fieldset
             disabled={!canAct}
             ref={tray}
-            className={rollKey === firstRoll.current ? 'tray' : 'tray arriving'}
+            className={rollKey === firstRoll.current || reducedMotion() ? 'tray' : 'tray arriving'}
           >
             <legend className="sr-only">Choose dice for a group</legend>
             {game.dice.map((die, i) => (
