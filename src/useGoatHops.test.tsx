@@ -93,3 +93,13 @@ it('stays still for people who prefer reduced motion', () => {
   rerender(<Board change={2} goats={[{ id: 'red@7', step: '1', y: 200 }]} />);
   expect(animate).not.toHaveBeenCalled();
 });
+
+it("keeps a goat's own transform in front of every keyframe so it stays upright while hopping", () => {
+  setup();
+  const { rerender } = render(<Board change={1} goats={[{ id: 'red@7', step: 'foot', y: 300 }]} />);
+  const goat = document.querySelector<HTMLElement>('[data-goat]') as HTMLElement;
+  goat.style.transform = 'rotate(-45deg)';
+  rerender(<Board change={2} goats={[{ id: 'red@7', step: '1', y: 200 }]} />);
+  const [frames] = animate.mock.calls[0];
+  for (const frame of frames) expect(frame.transform.startsWith('rotate(-45deg) ')).toBe(true);
+});

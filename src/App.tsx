@@ -506,7 +506,7 @@ function App({ resume = false }: { resume?: boolean } = {}) {
                 <div className="board-area">
                   <BonusTokens gameEngine={gameEngine} />
 
-                  <div className="columns-container" ref={board}>
+                  <div className="columns-container iso-board" ref={board}>
                     {Object.values(CellNumber)
                       .filter((v) => typeof v === 'number')
                       .map((cellNum) => (

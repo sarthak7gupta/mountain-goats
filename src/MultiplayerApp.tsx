@@ -669,19 +669,11 @@ export default function MultiplayerApp() {
             </section>
           )}
           <div className="board-scroll">
-            <section className="network-board" aria-label="Six mountains" ref={board}>
+            <section className="network-board iso-board" aria-label="Six mountains" ref={board}>
               {[5, 6, 7, 8, 9, 10].map((m) => (
-                <article key={m} className={`peak peak-${m}`}>
+                <article key={m} className={`peak peak-${m}`} aria-label={`Mountain ${m}`}>
                   <header>
                     <strong>{m}</strong>
-                    <small>
-                      {(() => {
-                        const left = game.pointTokens.filter(
-                          (t) => t.available && t.value === m
-                        ).length;
-                        return `${left} token${left === 1 ? '' : 's'} left`;
-                      })()}
-                    </small>
                   </header>
                   <div className="peak-path">
                     {game.cells[m as CellNumber].map((cell, i) => (
@@ -696,16 +688,27 @@ export default function MultiplayerApp() {
                   <div className="foot">
                     {game.playerPieces[m as CellNumber].map((c) => goat(c, c, `${c}@${m}`, 'foot'))}
                   </div>
-                  <button
-                    type="button"
-                    disabled={!canAct || sum !== m || !engine!.hasGoat(m)}
-                    onClick={() => void action({ type: 'move', mountain: m })}
-                  >
-                    {sum === m && engine!.hasGoat(m) ? 'Climb ↑' : `Make ${m}`}
-                  </button>
                 </article>
               ))}
             </section>
+            {/* Outside the tilted board so the buttons stay square and readable. */}
+            <div className="climb-row">
+              {[5, 6, 7, 8, 9, 10].map((m) => {
+                const left = game.pointTokens.filter((t) => t.available && t.value === m).length;
+                return (
+                  <div key={m}>
+                    <button
+                      type="button"
+                      disabled={!canAct || sum !== m || !engine!.hasGoat(m)}
+                      onClick={() => void action({ type: 'move', mountain: m })}
+                    >
+                      {sum === m && engine!.hasGoat(m) ? `Climb ${m} ↑` : `Make ${m}`}
+                    </button>
+                    <small>{`${left} token${left === 1 ? '' : 's'} left`}</small>
+                  </div>
+                );
+              })}
+            </div>
           </div>
           <section className="panel bonuses">
             <h2>Complete a set. Claim a bonus.</h2>

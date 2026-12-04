@@ -100,18 +100,50 @@
   100% { transform: none; }
 }
 
-/* Tilt the whole board into the scene on wider screens. */
-@media (min-width: 761px) {
-  .board-scroll {
-    perspective: 1400px;
-    perspective-origin: 50% 0%;
-  }
-  .network-board {
-    transform: rotateX(14deg);
-    transform-origin: 50% 100%;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .network-die-face { animation: none; }
-  .network-board { transform: none; }
+}
+
+/* Climb buttons under the board, one per mountain column. */
+.climb-row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+  text-align: center;
+}
+.climb-row button { width: 100%; padding: 10px 4px; font-size: 13px; }
+.climb-row small { display: block; font-size: 11px; color: #627166; margin-top: 4px; }
+@media (max-width: 760px) {
+  .climb-row { gap: 4px; }
+  .climb-row button { font-size: 11px; padding: 8px 1px; min-height: 40px; }
+  .climb-row small { font-size: 9px; line-height: 1.2; }
+}
+/* Isometric: the board lies on the table; leave room for its corners and cap its width. */
+@media (min-width: 761px) {
+  .board-scroll { overflow: visible; }
+  .network-board.iso-board { max-width: 760px; min-width: 0; margin: 80px auto -40px; }
+  /* Only the tiles lie on the table, each with a solid edge; local (k, k) points straight down on screen. */
+  .network-board.iso-board .peak { background: none; box-shadow: none; padding: 0 6px; }
+  /* Summits line up along the far edge, under each mountain's number, as on the real table. */
+  .network-board.iso-board .peak-path { flex: 0 0 auto; justify-content: start; margin-top: 8px; }
+  .network-board.iso-board .peak header strong { color: hsl(var(--hue) 30% 32%); text-shadow: none; }
+  .network-board.iso-board .step {
+    min-height: 92px;
+    background: linear-gradient(135deg, hsl(var(--hue) 40% 86%), hsl(var(--hue) 34% 74%));
+    border-color: hsl(var(--hue) 25% 60%);
+    box-shadow:
+      2px 2px 0 hsl(var(--hue) 25% 52%),
+      4px 4px 0 hsl(var(--hue) 25% 48%),
+      6px 6px 0 hsl(var(--hue) 25% 44%),
+      14px 14px 16px rgba(35, 62, 53, 0.35);
+  }
+  .network-board.iso-board .step.summit {
+    background: linear-gradient(135deg, #fff, hsl(var(--hue) 30% 88%));
+    box-shadow:
+      2px 2px 0 #9fb2c0, 4px 4px 0 #93a7b6, 6px 6px 0 #879cab,
+      14px 14px 16px rgba(35, 62, 53, 0.35);
+  }
+  .network-board.iso-board .foot { min-height: 70px; background: none; }
+  .climb-row { max-width: 900px; margin: 0 auto; }
 }

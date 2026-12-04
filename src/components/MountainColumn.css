@@ -206,7 +206,7 @@
 }
 
 .player-marker.clickable:hover {
-  transform: scale(1.15);
+  scale: 1.15;
   box-shadow: 0 6px 12px rgba(25, 118, 210, 0.6);
 }
 
@@ -310,7 +310,7 @@
 }
 
 .goat-token.clickable:hover {
-  transform: scale(1.15);
+  scale: 1.15;
   box-shadow: 0 6px 12px rgba(25, 118, 210, 0.6);
 }
 

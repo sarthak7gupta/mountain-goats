@@ -49,9 +49,13 @@ export function useGoatHops(board: RefObject<HTMLElement | null>, change: unknow
       const dx = from.x - to.x;
       const dy = from.y - to.y;
       if (Math.hypot(dx, dy) < 6) continue;
-      const start = `translate(${dx}px, ${dy}px)`;
+      // Keep the goat's own transform (it stands upright on an isometric board) in front, so
+      // the moves below happen in screen space where they were measured.
+      const own = getComputedStyle(el).transform;
+      const base = own && own !== 'none' ? `${own} ` : '';
+      const start = `${base}translate(${dx}px, ${dy}px)`;
       if (from.step === to.step) {
-        el.animate([{ transform: start }, { transform: 'translate(0, 0)' }], {
+        el.animate([{ transform: start }, { transform: `${base}translate(0, 0)` }], {
           duration: 260,
           easing: 'ease-out',
         });
@@ -63,11 +67,11 @@ export function useGoatHops(board: RefObject<HTMLElement | null>, change: unknow
             { transform: `${start} scale(1)`, offset: 0 },
             { transform: `${start} scale(1.12, 0.85)`, offset: 0.12 },
             {
-              transform: `translate(${dx * 0.45}px, ${dy * 0.45 - rise}px) scale(0.9, 1.15)`,
+              transform: `${base}translate(${dx * 0.45}px, ${dy * 0.45 - rise}px) scale(0.9, 1.15)`,
               offset: 0.5,
             },
-            { transform: 'translate(0, 0) scale(1.18, 0.8)', offset: 0.84 },
-            { transform: 'translate(0, 0) scale(1)', offset: 1 },
+            { transform: `${base}translate(0, 0) scale(1.18, 0.8)`, offset: 0.84 },
+            { transform: `${base}translate(0, 0) scale(1)`, offset: 1 },
           ],
           { duration: 620, easing: 'cubic-bezier(0.33, 0, 0.25, 1)' }
         );
@@ -76,10 +80,13 @@ export function useGoatHops(board: RefObject<HTMLElement | null>, change: unknow
         el.animate(
           [
             { transform: `${start} rotate(0deg)`, offset: 0 },
-            { transform: `translate(${dx * 0.85}px, ${dy - 22}px) rotate(-40deg)`, offset: 0.25 },
-            { transform: 'translate(0, 0) rotate(-340deg)', offset: 0.85 },
-            { transform: 'translate(0, -6px) rotate(-360deg)', offset: 0.93 },
-            { transform: 'translate(0, 0) rotate(-360deg)', offset: 1 },
+            {
+              transform: `${base}translate(${dx * 0.85}px, ${dy - 22}px) rotate(-40deg)`,
+              offset: 0.25,
+            },
+            { transform: `${base}translate(0, 0) rotate(-340deg)`, offset: 0.85 },
+            { transform: `${base}translate(0, -6px) rotate(-360deg)`, offset: 0.93 },
+            { transform: `${base}translate(0, 0) rotate(-360deg)`, offset: 1 },
           ],
           { duration: 760, easing: 'cubic-bezier(0.45, 0, 0.6, 1)' }
         );

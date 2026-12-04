@@ -352,10 +352,10 @@
   background: #C62828 !important;
 }
 
-/* Tilt the mountains into the scene on wider screens. */
-@media (min-width: 769px) and (prefers-reduced-motion: no-preference) {
-  .columns-container {
-    transform: perspective(1400px) rotateX(12deg);
-    transform-origin: 50% 100%;
+/* The isometric board (see .iso-board) cannot scroll sideways: its corners would be clipped. */
+@media (min-width: 761px) {
+  .columns-container.iso-board {
+    overflow: visible;
+    margin: -2rem 0 -3rem;
   }
 }
