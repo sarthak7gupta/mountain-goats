@@ -621,18 +621,8 @@ export class GameEngine {
     // Track if we're completing a full round (cycling back to player 0)
     const wasLastPlayer = this.state.currentPlayerIndex === this.state.numPlayers - 1;
 
-    this.state.currentPlayerIndex = (this.state.currentPlayerIndex + 1) % this.state.numPlayers;
-
-    // If we've cycled back to player 0, increment turn number
-    if (this.state.currentPlayerIndex === 0) {
-      this.state.currentTurn++;
-      // If end condition was triggered, increment the counter
-      if (this.state.gameEndTriggered && this.state.turnsSinceEndCondition !== undefined) {
-        this.state.turnsSinceEndCondition = (this.state.turnsSinceEndCondition || 0) + 1;
-      }
-    }
-
-    // Check if game should end (after completing a full round if end condition was met)
+    // The end condition was met and the round is complete: end here, before the turn
+    // advances, so no new turn (or roll) starts after the game is over.
     if (this.state.gameEndTriggered && wasLastPlayer) {
       this.scoreExpansions();
       this.state.gameOver = true;
@@ -644,6 +634,17 @@ export class GameEngine {
         this.addLog(`Tie! ${winnerNames} win with ${winners[0].score} points!`);
       }
       return;
+    }
+
+    this.state.currentPlayerIndex = (this.state.currentPlayerIndex + 1) % this.state.numPlayers;
+
+    // If we've cycled back to player 0, increment turn number
+    if (this.state.currentPlayerIndex === 0) {
+      this.state.currentTurn++;
+      // If end condition was triggered, increment the counter
+      if (this.state.gameEndTriggered && this.state.turnsSinceEndCondition !== undefined) {
+        this.state.turnsSinceEndCondition = (this.state.turnsSinceEndCondition || 0) + 1;
+      }
     }
 
     // Log turn start before rolling dice

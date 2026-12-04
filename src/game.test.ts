@@ -544,8 +544,14 @@ describe('GameEngine', () => {
       expect(game.state.gameEndTriggered).toBe(true);
       game.nextTurn();
       expect(game.state.gameOver).toBe(false);
-      game.nextTurn();
+      const turn = game.state.currentTurn;
+      const dice = game.state.dice.map((d) => d.value);
+      game.nextTurn(() => 6);
       expect(game.state.gameOver).toBe(true);
+      // No new turn starts after the game ends: same round, same seat, no fresh roll.
+      expect(game.state.currentTurn).toBe(turn);
+      expect(game.state.currentPlayerIndex).toBe(2);
+      expect(game.state.dice.map((d) => d.value)).toEqual(dice);
     });
 
     it('should not end game immediately when end condition is first met', () => {
