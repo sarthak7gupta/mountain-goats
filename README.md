@@ -180,14 +180,14 @@ The player with the most points wins! In case of a tie:
 
 ## ⌨️ Keyboard Shortcuts
 
-- **Cmd+/** (or **Ctrl+/**): Open/Close shortcuts modal
-- **Esc**: Close modal
-- **N**: Next turn
-- **E**: Edit editable dice
-- **1-6**: Change editable dice or select dice with that value
-- **C**: Clear dice selection
-- **Enter**: Move goat on valid mountain
-- **Cmd+Shift+R** (or **Ctrl+Shift+R**): Reset game and hard refresh
+During your turn (online or pass & play):
+
+- **1–5**: Select or deselect that die
+- **Enter**: Climb the mountain your dice group adds up to
+- **C**: Clear the dice group
+- **E**: End the turn (asks first if dice are unused)
+
+Every control is also a regular button, so Tab and Space work everywhere.
 
 ## 🛠️ Technologies Used
 

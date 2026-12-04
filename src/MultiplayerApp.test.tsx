@@ -8,15 +8,18 @@ const lobby = {
   revision: 0,
   seats: [{ name: 'Host' }],
   capacity: 2,
-  expansions: { bigMountain: false, greenValley: false },
-  game: null,
+  options: { bigMountain: false, greenValley: false },
+  state: null,
   you: 0,
 };
 
 type Route = (init?: RequestInit) => { status?: number; body: unknown };
 function stubServer(routes: Record<string, Route>) {
   const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
-    const path = String(url).replace(/^\/api/, '');
+    // Routes ignore the query string (e.g. the long-poll `?since=`).
+    const path = String(url)
+      .replace(/^\/api/, '')
+      .replace(/\?.*$/, '');
     const route = routes[`${init?.method ?? 'GET'} ${path}`];
     const { status = 200, body } = route
       ? route(init)
@@ -116,8 +119,10 @@ it('allows switching to local pass-and-play and back without signing in', async 
   });
   render(<MultiplayerApp />);
   await screen.findByRole('heading', { name: 'Sign in' });
-  fireEvent.click(screen.getByRole('button', { name: /Play pass-and-play on this device/ }));
-  expect(await screen.findByRole('heading', { name: 'Player Setup' })).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: '← Back to multiplayer' }));
-  expect(await screen.findByRole('heading', { name: 'Gather your crew' })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: /Play on one device/ }));
+  expect(
+    await screen.findByRole('heading', { name: 'One device, passed around the table.' })
+  ).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Back to multiplayer' }));
+  expect(await screen.findByRole('heading', { name: 'Start a game' })).toBeInTheDocument();
 });

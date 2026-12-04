@@ -80,4 +80,6 @@ export interface GameState {
   playersPlayedInLastRound?: number[]; // Player indices who have played in the last round
   language?: string; // Language preference (e.g., 'en')
   soundMuted?: boolean; // Sound mute preference
+  /** States before each move this turn, newest last, so the current player can take moves back. */
+  undo?: GameState[];
 }
