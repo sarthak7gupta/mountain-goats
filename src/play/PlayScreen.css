@@ -1,195 +1,325 @@
-/* In-game screen. Lives inside .expedition, which supplies --ink, --paper, --green and base controls. */
+/*
+ * In-game screen, Paper-cut Expedition. One fixed screen, never scrolls:
+ * status, players, board (takes what is left), dice dock and set bonus.
+ * Board: isometric table-top on wide or landscape screens, front view on portrait phones.
+ */
 .play {
+  flex: 1;
+  min-height: 0;
   display: grid;
-  gap: 16px 20px;
-  grid-template-columns: minmax(0, 1fr) minmax(300px, 340px);
+  gap: 12px 16px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
   grid-template-areas:
     'status status'
-    'board turn'
-    'board players'
-    'board bonus'
-    'extra extra'
-    'journal journal';
-  align-items: start;
-}
-.play h2 {
-  font: 650 13px/1.3 system-ui, sans-serif;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #4f6458;
-  margin: 0 0 10px;
+    'players players'
+    'board board'
+    'turn bonus';
 }
 .play-note {
-  font-size: 13px;
-  color: #56695d;
-  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--ink-2);
+  margin: 0 0 10px;
 }
-.play .play-secondary {
-  background: #e5e9de;
-  color: var(--ink);
-}
-.play .play-quiet {
-  background: none;
-  color: var(--ink);
-  border-color: #c9d2c4;
-}
-.play-turn,
-.play-players,
-.play-bonus,
-.play-extra,
-.play-journal {
-  background: #fffef8;
-  border: 1px solid #dce1d5;
-  border-radius: 14px;
-  padding: 16px;
+.play kbd {
+  font: 700 11px var(--mono);
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--paper-2);
+  box-shadow: 1px 2px 0 var(--tan);
 }
 
-/* ---------- Status ---------- */
+/* ---------- Status: whose turn, in big italic serif ---------- */
 .play-status {
   grid-area: status;
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: start;
-  gap: 16px;
-}
-.play-eyebrow {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  color: #56695d;
-  margin: 0;
-}
-.play-status h1 {
-  font-size: clamp(26px, 3.4vw, 38px);
-  margin: 4px 0;
-}
-.play-hint {
-  margin: 0;
-  color: #56695d;
-}
-
-/* ---------- Board: a range of six mountains, feet on one line, summits at different heights ---------- */
-.play-board {
-  grid-area: board;
-  background: linear-gradient(180deg, #dfe9e8 0%, #eef0e2 55%, #e2e5d2 100%);
-  border: 1px solid #d3dccd;
-  border-radius: 18px;
-  padding: 18px 14px 14px;
-}
-.range {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 10px;
-  align-items: stretch;
-}
-.mountain {
-  --hue: 115;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  gap: 8px 20px;
   min-width: 0;
 }
-.m-6 { --hue: 38; }
-.m-7 { --hue: 16; }
-.m-8 { --hue: 80; }
-.m-9 { --hue: 196; }
-.m-10 { --hue: 210; }
-.mountain-name {
+.play-title {
+  min-width: 0;
+}
+.play-status h1 {
+  font: italic 800 clamp(22px, 2.5vw, 34px) / 1.05 var(--display);
+  color: var(--orange);
+  letter-spacing: -0.01em;
+  animation: banner-in 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+/* A new turn's heading slides in like a paper banner being pinned. */
+@keyframes banner-in {
+  from {
+    opacity: 0;
+    transform: translateX(-28px) rotate(-2deg);
+  }
+}
+.play-hint {
+  font-size: 12px;
+  color: var(--ink-2);
+  margin-top: 2px;
+}
+.play-tools {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  margin: 0;
-  line-height: 1.1;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: end;
 }
-.mountain-number {
-  font: 500 34px/1 Georgia, serif;
-  color: hsl(var(--hue) 40% 26%);
+.play-meta {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-2);
+  margin-right: 6px;
+  white-space: nowrap;
 }
-.mountain-tokens {
-  font: 600 11px system-ui, sans-serif;
-  color: #4f6458;
+.expedition .play .tool {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--lift-sm);
+  font-size: 12px;
+  padding: 8px 12px;
 }
+
+/* ---------- Players: a ribbon of paper tabs ---------- */
+.play-players {
+  grid-area: players;
+  min-width: 0;
+}
+.play-players ol {
+  list-style: none;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.play-players li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px 14px 8px 10px;
+  background: var(--paper);
+  border-radius: 3px;
+  box-shadow: var(--lift);
+  transition:
+    translate 260ms cubic-bezier(0.3, 1.4, 0.5, 1),
+    box-shadow 260ms ease-out;
+}
+.play-players li.active {
+  translate: 0 -4px;
+  box-shadow:
+    inset 0 -4px 0 var(--orange-hi),
+    3px 7px 0 var(--tan),
+    0 14px 20px -12px rgb(42 33 24 / 0.5);
+}
+.turn-tag {
+  position: absolute;
+  top: -9px;
+  right: 12px;
+  padding: 2px 8px;
+  background: var(--orange);
+  color: #fff;
+  font: normal 700 10px/1.4 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  rotate: 3deg;
+  animation: tag-in 420ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+@keyframes tag-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.6);
+  }
+}
+.play-players .goat-piece {
+  width: 36px;
+  height: auto;
+}
+.who {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.who-name {
+  font-weight: 700;
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.who-name small {
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.collected {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.collected > span:not(.sr-only) {
+  --chip: 26px;
+  position: relative;
+  display: grid;
+  place-content: center;
+  width: var(--chip);
+  height: var(--chip);
+  flex: none;
+  border-radius: 50%;
+  border: 1px dashed var(--tan-2);
+  color: var(--brown);
+  font-size: 12px;
+  font-weight: 800;
+}
+/* A collected token in its mountain's colour, with a count when there are several. */
+.collected > span.has {
+  background: hsl(var(--h) 45% 66%);
+  border: 2px solid hsl(var(--h) 40% 38%);
+  color: hsl(var(--h) 50% 16%);
+  animation: stamp-down 420ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+/* Collected: a pill with the mountain number and how many of its tokens the player holds. */
+.collected > span.has {
+  width: auto;
+  min-width: var(--chip);
+  grid-auto-flow: column;
+  align-items: baseline;
+  gap: 1px;
+  padding: 0 5px;
+  border-radius: 999px;
+}
+.collected small {
+  font-size: 0.85em;
+  font-weight: 700;
+}
+/* Set bonus: a gold hexagon, unlike the round point-token pills. The dark rim is the
+   element, the gold face an inset copy behind the number. */
+.collected > span.bonus-chip {
+  --hex: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  position: relative;
+  isolation: isolate;
+  width: calc(var(--chip) * 1.35);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  clip-path: var(--hex);
+  background: var(--gold-deep);
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 900;
+  animation: stamp-down 420ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+.collected > span.bonus-chip::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  z-index: -1;
+  clip-path: var(--hex);
+  background: var(--gold);
+}
+/* 2D / 3D board switch. */
+.view-switch {
+  display: flex;
+  flex: none;
+  border: 0;
+}
+.expedition .play .view-switch .tool {
+  box-shadow: none;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  min-width: 38px;
+}
+.expedition .play .view-switch .tool + .tool {
+  border-left: 0;
+}
+.expedition .play .view-switch .tool[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+/* A token stamped onto the player's card. */
+@keyframes stamp-down {
+  from {
+    opacity: 0;
+    scale: 2.2;
+    rotate: 20deg;
+  }
+}
+.score {
+  display: grid;
+  justify-items: end;
+  line-height: 1;
+}
+.score b {
+  font: 900 34px/1 var(--display);
+  display: inline-block;
+  animation: bump 520ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+@keyframes bump {
+  from {
+    transform: translateY(-10px) scale(1.4);
+    color: var(--orange);
+  }
+}
+.score small {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+/* ---------- Board (shared by both views) ---------- */
+.play-board {
+  grid-area: board;
+  position: relative;
+  min-height: 0;
+  container-type: size;
+}
+.range,
 .ledges {
   list-style: none;
-  margin: 0;
-  padding: 0;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: end;
-  gap: 10px;
 }
-/* Each ledge is a block with a visible front edge, so the mountain reads as stacked stone. */
+.mountain-name {
+  margin: 0;
+}
+.mountain-number {
+  font: 900 44px/1 var(--display);
+  color: hsl(var(--h) 45% 26%);
+}
+.mountain-tokens {
+  display: grid;
+  place-content: center;
+  width: 58px;
+  height: 24px;
+  margin: 0 auto;
+  border: 2px solid var(--tan-2);
+  border-radius: 50%;
+  color: var(--brown);
+  font: 700 11px var(--mono);
+  white-space: nowrap;
+  rotate: -4deg;
+}
 .ledge {
-  position: relative;
-  min-height: 62px;
   display: flex;
   flex-wrap: wrap;
   align-content: center;
   justify-content: center;
-  gap: 2px;
-  padding: 6px 2px;
-  border-radius: 10px;
-  background: linear-gradient(180deg, hsl(var(--hue) 42% 82%), hsl(var(--hue) 36% 72%));
-  border: 1px solid hsl(var(--hue) 28% 58%);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.6),
-    0 6px 0 hsl(var(--hue) 30% 46%),
-    0 10px 12px -4px rgb(35 62 53 / 0.35);
+  min-width: 0;
 }
-.ledge.summit {
-  background: linear-gradient(180deg, #ffffff, hsl(var(--hue) 30% 90%));
-  border-color: #aebdc7;
-  box-shadow:
-    inset 0 1px 0 #fff,
-    0 6px 0 #8fa3b1,
-    0 10px 12px -4px rgb(35 62 53 / 0.35);
-}
-.ledge.summit::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: -9px;
-  translate: -50% 0;
-  border: 9px solid transparent;
-  border-top: 0;
-  border-bottom-color: #fff;
-  filter: drop-shadow(0 -1px 0 #aebdc7);
-}
-.ledge.base {
-  min-height: 52px;
-  background: hsl(var(--hue) 20% 86% / 0.6);
-  border-style: dashed;
-  box-shadow: none;
-}
-.climb {
-  width: 100%;
-  padding: 10px 4px;
-  font-size: 13px;
-}
-.mountain.ready .climb {
-  background: #c37430;
-  box-shadow: 0 4px 0 #8a4d1a;
-}
-.mountain.ready .ledges {
-  outline: 3px solid #c37430;
-  outline-offset: 4px;
-  border-radius: 12px;
-}
-
-/* ---------- Goat piece ---------- */
 .goat-piece {
-  width: 44px;
-  height: 43px;
+  width: 40px;
+  height: auto;
   flex-shrink: 0;
   overflow: visible;
-  filter: drop-shadow(0 3px 2px rgb(20 35 28 / 0.4));
+  filter: drop-shadow(0 3px 2px rgb(42 33 24 / 0.35));
 }
 .goat-edge {
   fill: color-mix(in srgb, var(--goat) 55%, #000);
+  transform: translate(calc(var(--i) * 0.45px), calc(var(--i) * 0.35px));
+}
+.goat-shadow,
+.token-stack {
+  display: none;
 }
 .goat-face {
   fill: var(--goat);
@@ -197,354 +327,753 @@
   stroke-width: 1.5;
 }
 .goat-initial {
-  font: 800 30px system-ui, sans-serif;
+  font: 800 30px var(--mono);
   fill: #fff;
   paint-order: stroke;
   stroke: rgb(0 0 0 / 0.5);
   stroke-width: 4px;
 }
 .goat-initial.dark {
-  fill: #1d2f29;
+  fill: var(--ink);
   stroke: rgb(255 255 255 / 0.6);
 }
+.expedition .climb {
+  font-size: 13px;
+  padding: 8px 6px;
+  background: var(--paper);
+  color: var(--brown);
+  box-shadow: var(--lift-sm);
+  white-space: nowrap;
+}
+.expedition .climb:disabled {
+  opacity: 1;
+  color: #8f7a55;
+}
+.expedition .play-board .mountain.ready .climb {
+  background: var(--orange);
+  color: #fff;
+  box-shadow: 3px 4px 0 var(--orange-deep), 0 10px 16px -10px rgb(126 44 14 / 0.6);
+  animation: nudge 1.4s ease-in-out infinite;
+  z-index: 2;
+}
+/* The one playable mountain's button breathes so the eye finds it. */
+@keyframes nudge {
+  50% {
+    scale: 1.06;
+  }
+}
 
-/* ---------- Turn controls ---------- */
+/* ---------- Front view: portrait phones ---------- */
+.board-flat .range {
+  height: 100%;
+  display: grid;
+  /* Columns grow only to about a square tile (ledge rows share the height left after the
+     labels and buttons), then the board centres instead of stretching. */
+  grid-template-columns: repeat(6, minmax(0, calc((100cqh - 130px) / 5 * 1.15)));
+  justify-content: center;
+  gap: 5px;
+}
+.board-flat .mountain {
+  container-type: inline-size;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 4px;
+}
+.board-flat .mountain-name {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 2px;
+}
+.board-flat .mountain-number {
+  font-size: 26px;
+}
+.board-flat .mountain-tokens {
+  width: auto;
+  height: 18px;
+  padding: 0 5px;
+  font-size: 9px;
+  border-width: 1px;
+}
+.board-flat .ledges {
+  min-height: 0;
+  display: grid;
+  gap: 4px;
+  grid-auto-rows: calc((100% - 16px) / 5);
+  /* Summits line up in one row, as on the table; the feet step down. */
+  align-content: start;
+  filter: drop-shadow(2px 3px 0 hsl(var(--h) 30% 42%));
+}
+.board-flat .ledge {
+  background: hsl(var(--h) 40% 70%);
+  mask:
+    var(--rag-top) top / 100% 6px no-repeat,
+    linear-gradient(#000 0 0) bottom / 100% calc(100% - 5.5px) no-repeat;
+}
+.board-flat .ledge.summit {
+  background: var(--paper);
+  mask:
+    var(--peak-top) top / 100% 12px no-repeat,
+    linear-gradient(#000 0 0) bottom / 100% calc(100% - 11.5px) no-repeat;
+}
+.board-flat .ledges {
+  grid-template-rows: repeat(5, calc((100% - 16px) / 5));
+}
+.board-flat .ledge.base {
+  grid-row: -2;
+  mask: none;
+  background: rgb(251 246 236 / 0.35);
+  border: 2px dashed var(--tan-2);
+  border-radius: 4px;
+}
+.board-flat .ledge .goat-piece {
+  width: clamp(16px, 46cqi, 44px);
+}
+.board-flat .ledge:has(> :nth-child(2)) .goat-piece {
+  width: min(44cqi, 40px);
+}
+/* Up to four goats share a ledge two by two, so their initials stay about 9px or larger. */
+.board-flat .ledge:has(> :nth-child(5)) .goat-piece {
+  width: min(31cqi, 32px);
+}
+.board-flat .ledge .goat-initial {
+  font-size: 40px;
+}
+/* The playable mountain gets an orange outline around its whole column, as on the 3D table. */
+.board-flat .mountain.ready .ledges {
+  --o: var(--orange-hi);
+  filter: drop-shadow(2px 3px 0 hsl(var(--h) 30% 42%)) drop-shadow(3px 0 0 var(--o))
+    drop-shadow(-3px 0 0 var(--o)) drop-shadow(0 3px 0 var(--o)) drop-shadow(0 -3px 0 var(--o));
+  animation: ready-pulse 1.4s ease-in-out infinite;
+}
+@keyframes ready-pulse {
+  50% {
+    translate: 0 -3px;
+  }
+}
+.board-flat .ledges {
+  position: relative;
+}
+.expedition .board-flat .climb {
+  min-height: 40px;
+  padding: 6px 0;
+  font-size: 15px;
+}
+/* Narrow columns show just the number; the verb stays in the accessible name. */
+.board-flat .climb-verb {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+
+/* ---------- Isometric table-top: desktop, tablet, landscape ---------- */
+.board-iso .range {
+  /* Tile pitch: as large as the board allows. The diamond is about 9.2 tiles wide, 5.5 tall. */
+  --sy: 0.5774;
+  --u: min(calc(100cqw / 9.6), calc(100cqh / (var(--sy) * 9 + 0.5)));
+  --z: calc(var(--u) * 0.11);
+  --g: calc(var(--u) * 0.42);
+  position: absolute;
+  left: calc(50% + var(--u) * 0.4);
+  top: calc(50% + var(--u) * 0.2);
+  width: calc(6 * var(--u));
+  height: calc(6 * var(--u));
+  translate: -50% -50%;
+  transform: scaleY(var(--sy)) rotate(45deg);
+  display: grid;
+  grid-template-columns: repeat(6, var(--u));
+}
+.board-iso .mountain {
+  position: relative;
+  display: grid;
+  /* Summits line up along the far edge, as on the table; each plate sits at its own foot. */
+  grid-template-rows: auto var(--u);
+  align-content: start;
+}
+.board-iso .ledges {
+  grid-row: 1;
+  display: grid;
+  grid-auto-rows: var(--u);
+}
+/* A tile raised by its level; its side drops straight down on screen. */
+.board-iso .ledge {
+  --d: calc(var(--lv, 0) * var(--z) + var(--u) * 0.07);
+  --side: hsl(var(--h) 30% 45%);
+  margin: calc(var(--u) * 0.05);
+  border-radius: calc(var(--u) * 0.05);
+  background: hsl(var(--h) 40% 70%);
+  translate: calc(var(--lv, 0) * var(--z) * -1) calc(var(--lv, 0) * var(--z) * -1);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.25),
+    calc(var(--d) * 0.2) calc(var(--d) * 0.2) 0 var(--side),
+    calc(var(--d) * 0.4) calc(var(--d) * 0.4) 0 var(--side),
+    calc(var(--d) * 0.6) calc(var(--d) * 0.6) 0 var(--side),
+    calc(var(--d) * 0.8) calc(var(--d) * 0.8) 0 var(--side),
+    var(--d) var(--d) 0 var(--side),
+    calc(var(--d) + var(--u) * 0.06) calc(var(--d) + var(--u) * 0.06) calc(var(--u) * 0.1)
+      rgb(42 33 24 / 0.3);
+  gap: 0;
+}
+.board-iso .ledge.summit {
+  --side: #b9a984;
+  background: var(--paper);
+}
+.board-iso .ledge.base {
+  --lv: 0;
+  background: rgb(251 246 236 / 0.4);
+  box-shadow: none;
+  outline: 2px dashed var(--tan-2);
+  outline-offset: calc(var(--u) * -0.06);
+}
+.board-iso .mountain.ready .ledge:not(.base) {
+  outline: 3px dashed var(--orange-hi);
+  outline-offset: 3px;
+  animation: ready-glow 1.4s ease-in-out infinite;
+}
+@keyframes ready-glow {
+  50% {
+    outline-offset: 6px;
+  }
+}
+/* Number painted on the ground in front of each mountain. */
+.board-iso .mountain-name {
+  grid-row: 2;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: calc(var(--u) * 0.03);
+  margin: calc(var(--u) * 0.08);
+  border-radius: calc(var(--u) * 0.06);
+  background: var(--paper);
+  box-shadow:
+    calc(var(--u) * 0.04) calc(var(--u) * 0.04) 0 var(--tan),
+    calc(var(--u) * 0.08) calc(var(--u) * 0.08) calc(var(--u) * 0.1) rgb(42 33 24 / 0.2);
+}
+/* The mountain's point tokens, stacked on its plate; the top coin carries the number. */
+.board-iso .mountain-name {
+  --t: calc(var(--u) * 0.03);
+  position: relative;
+}
+.board-iso .token-stack {
+  display: block;
+  position: absolute;
+  inset: 0;
+}
+.board-iso .token-stack::before,
+.board-iso .token-stack > span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--u) * 0.54);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+.board-iso .token-stack::before {
+  content: '';
+  border: 2px dashed var(--tan-2);
+}
+.board-iso .token-stack > span {
+  transform: translate(calc(var(--i) * var(--t) * -1), calc(var(--i) * var(--t) * -1));
+  background: radial-gradient(
+    closest-side,
+    var(--paper) 62%,
+    hsl(var(--h) 40% 46%) 64% 70%,
+    hsl(var(--h) 45% 64%) 72%
+  );
+  box-shadow:
+    calc(var(--t) * 0.5) calc(var(--t) * 0.5) 0 hsl(var(--h) 32% 42%),
+    var(--t) var(--t) 0 hsl(var(--h) 30% 28%);
+  animation: coin-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--i) * 40ms);
+}
+.board-iso .token-stack > span:first-child {
+  box-shadow:
+    calc(var(--t) * 0.5) calc(var(--t) * 0.5) 0 hsl(var(--h) 32% 42%),
+    var(--t) var(--t) 0 hsl(var(--h) 30% 28%),
+    calc(var(--t) * 2) calc(var(--t) * 2) calc(var(--u) * 0.08) rgb(42 33 24 / 0.35);
+}
+@keyframes coin-in {
+  from {
+    opacity: 0;
+    transform: translate(
+      calc((var(--i) + 4) * var(--t) * -1),
+      calc((var(--i) + 4) * var(--t) * -1)
+    );
+  }
+}
+.board-iso .mountain-number {
+  position: relative;
+  font-size: calc(var(--u) * 0.4);
+  color: hsl(var(--h) 50% 20%);
+  translate: calc(max(0, var(--n) - 1) * var(--t) * -1) calc(max(0, var(--n) - 1) * var(--t) * -1);
+}
+.board-iso .mountain-tokens {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.board-iso .range .climb-left {
+  display: block;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.1;
+}
+/* Goats stand upright: undo the board's tilt, then stand on the tile. */
+.board-iso .range [data-goat] {
+  --s: atan(var(--sy));
+  width: var(--g);
+  transform: rotate(-45deg) scaleY(calc(1 / var(--sy))) translateY(-45%);
+}
+/* The meeple in the table's perspective: its side runs along the climb (up the mountain),
+   turned to face uphill, with its thickness receding along the other table axis.
+   --s is the angle a table edge makes with the horizontal on screen. */
+.board-iso .range .goat-body {
+  transform-box: view-box;
+  transform-origin: 52px 98px;
+  transform: skewY(calc(var(--s) * -1)) scaleX(cos(var(--s)));
+}
+.board-iso .range .goat-turn {
+  transform-box: view-box;
+  transform-origin: 52px 0;
+  transform: scaleX(-1);
+}
+.board-iso .range .goat-edge {
+  transform: translate(calc(var(--i) * 2.6px), calc(var(--i) * -5.2px * sin(var(--s))));
+}
+.board-iso .range .goat-initial {
+  transform: translateX(-8px);
+}
+.board-iso .range .goat-shadow {
+  display: inline;
+  fill: rgb(42 33 24 / 0.26);
+  transform-box: view-box;
+  transform-origin: 52px 99px;
+  transform: translate(4px, -4px) rotate(calc(var(--s) * -1));
+}
+/* Several goats on one tile stand side by side across the screen, the rest one step behind,
+   so every initial stays visible. Cells are tile thirds; (row, col) sums set the depth. */
+.board-iso .ledge {
+  display: grid;
+  grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
+  place-items: center;
+}
+.board-iso .ledge > .goat-piece {
+  z-index: 1;
+  grid-area: 2 / 2;
+}
+.board-iso .ledge > .goat-piece:not(:only-child) {
+  width: calc(var(--u) * 0.32);
+}
+.board-iso .ledge > .goat-piece:nth-child(2) {
+  grid-area: 1 / 3;
+}
+.board-iso .ledge > .goat-piece:nth-child(3) {
+  grid-area: 3 / 1;
+}
+.board-iso .ledge > .goat-piece:nth-child(4) {
+  grid-area: 1 / 2;
+  z-index: 0;
+}
+.board-iso .ledge > .goat-piece:nth-child(5) {
+  grid-area: 2 / 1;
+  z-index: 0;
+}
+/* Buttons stay flat and upright, in front of their mountain. */
+.expedition .board-iso .range .climb {
+  position: absolute;
+  left: 50%;
+  top: calc((var(--k) + 1.4) * var(--u));
+  translate: -50% -50%;
+  transform: rotate(-45deg) scaleY(calc(1 / var(--sy)));
+  width: calc(var(--u) * 0.78);
+  min-width: 44px;
+  padding: 4px 2px;
+  border-radius: 999px;
+  font-size: clamp(11px, calc(var(--u) * 0.13), 14px);
+  background: var(--paper-2);
+  box-shadow:
+    inset 0 0 0 2px var(--tan-2),
+    2px 3px 0 var(--tan);
+}
+.expedition .board-iso .range .climb:not(:disabled):hover,
+.expedition .board-iso .range .climb:not(:disabled):active {
+  translate: -50% -50%;
+}
+.expedition .board-iso .range .mountain.ready .climb {
+  width: auto;
+  padding: 4px 12px;
+}
+.board-iso .range .mountain:not(.ready) .climb-verb {
+  display: none;
+}
+/* Tall boards (portrait tablets) look more top-down so the board fills the height. */
+@container (aspect-ratio < 1.25) {
+  .board-iso .range {
+    --sy: 0.85;
+  }
+}
+/* A 3D board squeezed onto a portrait phone: buttons show just the number (2D is the default there). */
+@container (max-width: 480px) and (aspect-ratio < 1.25) {
+  .board-iso .range .climb-left {
+    display: none;
+  }
+}
+@container (min-width: 1000px) {
+  .board-iso .range .mountain:not(.ready) .climb-verb {
+    display: inline;
+  }
+}
+
+
+.climb-left {
+  display: none;
+}
+
+/* ---------- Dice dock ---------- */
 .play-turn {
   grid-area: turn;
+  display: flex;
+  align-items: center;
+  gap: 14px 24px;
+  min-width: 0;
+  padding: 12px 18px;
+  background: var(--paper);
+  border-radius: 3px;
+  box-shadow: var(--lift);
 }
 .tray {
   display: flex;
-  flex-wrap: wrap;
   gap: 10px;
   border: 0;
-  padding: 0;
-  margin: 0;
 }
 .die-slot {
   display: grid;
   gap: 4px;
   justify-items: center;
 }
-.play .die {
+.expedition .play .die {
   width: 58px;
   height: 58px;
   padding: 0;
-  border-radius: 12px;
-  font: 700 28px/1 system-ui, sans-serif;
-  color: var(--ink);
-  background: linear-gradient(180deg, #ffffff, #ecebdf);
-  border: 1px solid #c4cdbf;
-  box-shadow: 0 5px 0 #b3bea9, 0 9px 12px -6px rgb(35 62 53 / 0.45);
+  border-radius: 10px;
+  background: #fffdf7;
+  box-shadow:
+    inset 0 0 0 1px var(--kraft-dot),
+    3px 4px 0 var(--tan),
+    0 8px 12px -8px rgb(42 33 24 / 0.5);
+  transition:
+    translate 120ms ease-out,
+    box-shadow 160ms ease-out,
+    scale 200ms cubic-bezier(0.3, 1.6, 0.5, 1);
 }
-.play .die span {
-  display: block;
-  animation: die-tumble 0.5s cubic-bezier(0.3, 0.7, 0.4, 1);
+.pips {
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  width: 100%;
+  height: 100%;
+  padding: 18%;
+  animation: die-tumble 520ms cubic-bezier(0.3, 0.7, 0.4, 1) both;
 }
-.play .die.chosen {
-  color: #fff;
-  background: linear-gradient(180deg, #34705a, var(--green));
-  border-color: #163b2c;
-  box-shadow: 0 5px 0 #0f2e21, 0 9px 12px -6px rgb(16 46 33 / 0.6);
+.pips i {
+  width: 72%;
+  aspect-ratio: 1;
+  place-self: center;
+  border-radius: 50%;
 }
-.play .die.used {
-  opacity: 1;
-  color: #8a978c;
-  background: #e8e9e0;
-  box-shadow: none;
-  text-decoration: line-through;
-}
-.play .die:not(:disabled):active {
-  translate: 0 4px;
-  box-shadow: 0 1px 0 #b3bea9;
-}
-.die-change {
-  width: 72px !important;
-  padding: 4px !important;
-  margin: 0 !important;
-  font-size: 12px !important;
+.pips i.pip {
+  background: var(--ink);
 }
 @keyframes die-tumble {
-  0% { transform: translateY(-12px) rotate(-200deg) scale(0.6); opacity: 0; }
-  60% { transform: translateY(2px) rotate(12deg) scale(1.08); opacity: 1; }
-  100% { transform: none; }
+  0% {
+    transform: translateY(-14px) rotate(-200deg) scale(0.6);
+    opacity: 0;
+  }
+  60% {
+    transform: translateY(2px) rotate(12deg) scale(1.08);
+    opacity: 1;
+  }
+}
+.expedition .play .die.chosen {
+  scale: 1.06;
+  box-shadow:
+    0 0 0 4px var(--teal),
+    3px 4px 0 4px var(--tan),
+    0 8px 12px -8px rgb(42 33 24 / 0.5);
+}
+.die.chosen .pip {
+  background: var(--teal);
+}
+.expedition .play .die.used {
+  opacity: 1;
+  background: var(--paper-2);
+  box-shadow: inset 0 0 0 1px var(--kraft-dot);
+}
+.die.used .pip {
+  background: #b5a37f;
+}
+.expedition .play .die-change {
+  width: 72px;
+  min-height: 32px;
+  margin: 0;
+  padding: 2px 18px 2px 2px;
+  font: 700 12px var(--mono);
 }
 .sum {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin: 14px 0;
-  font-size: 13px;
-  font-weight: 600;
-  color: #4f6458;
+  display: grid;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-2);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
 }
 .sum strong {
-  font: 500 40px/1 Georgia, serif;
+  font: 900 46px/1 var(--display);
   color: var(--ink);
+  letter-spacing: 0;
+  animation: bump 420ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
 }
 .play .actions {
   display: flex;
   gap: 10px;
 }
-.play .actions button {
-  flex: 1;
+.confirm {
+  display: grid;
+  gap: 8px;
+  animation: paper-in 300ms ease-out both;
 }
 .confirm p {
-  margin: 0 0 8px;
+  font-size: 13px;
+}
+.play-turn.over {
+  justify-content: space-between;
+}
+.play-turn.over strong {
+  font: 800 20px var(--display);
 }
 
-/* ---------- Players ---------- */
-.play-players {
-  grid-area: players;
-}
-.play-players ol {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 6px;
-}
-.play-players li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
-  border-radius: 10px;
-  border: 1px solid transparent;
-}
-.play-players li.active {
-  background: #eef3ea;
-  border-color: var(--green);
-  box-shadow: inset 4px 0 0 var(--green);
-}
-.play-players .who {
-  flex: 1;
-  min-width: 0;
-  font-weight: 650;
-  overflow-wrap: anywhere;
-}
-.play-players .who small {
-  font-weight: 400;
-}
-.collected {
-  display: flex;
-  gap: 3px;
-  margin-top: 2px;
-}
-.collected > span {
-  font-size: 11px;
-  font-weight: 600;
-  min-width: 20px;
-  text-align: center;
-  border-radius: 999px;
-  color: #6c7b70;
-  border: 1px dashed #b7c2b4;
-}
-.collected > span.has {
-  color: #fff;
-  background: var(--green);
-  border: 1px solid var(--green);
-}
-.play-players .score {
-  font: 500 28px/1 Georgia, serif;
-  text-align: right;
-}
-.play-players .score small {
-  display: block;
-  font: 500 11px system-ui, sans-serif;
-  color: #56695d;
-}
-.play-players > button {
-  width: 100%;
-  margin-top: 12px;
-}
-
-/* ---------- Bonuses and expansions ---------- */
+/* ---------- Set bonus coins ---------- */
 .play-bonus {
   grid-area: bonus;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  background: var(--paper);
+  border-radius: 3px;
+  box-shadow: var(--lift);
+}
+.expedition .play-bonus h2 {
+  font: 700 11px/1.3 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  margin: 0;
+  width: 6ch;
 }
 .play-bonus ul {
   list-style: none;
-  padding: 0;
-  margin: 12px 0 0;
   display: flex;
   gap: 10px;
-  flex-wrap: wrap;
 }
 .play-bonus li {
-  width: 62px;
-  height: 62px;
-  border-radius: 50%;
+  /* A thick coin lying on the table, seen at the board's angle: an ellipse with a stacked rim. */
+  --c: 52px;
+  position: relative;
+  width: var(--c);
+  height: calc(var(--c) * 0.64);
+  margin-bottom: 6px;
   display: grid;
   place-content: center;
-  text-align: center;
-  font: 500 24px/1 Georgia, serif;
-  background: #f0e6c6;
-  border: 1px solid #b9a473;
-  box-shadow: 0 4px 0 #b9a473;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--gold) 72%, #e8c25c 74% 80%, var(--gold) 82%);
+  border: 1px solid var(--gold-deep);
+  box-shadow:
+    0 1.5px 0 var(--gold-deep),
+    0 3px 0 #a07c22,
+    0 4.5px 0 var(--gold-deep),
+    0 6px 0 #8a6a1c,
+    0 12px 8px -4px rgb(42 33 24 / 0.35);
+  font: 900 22px/1 var(--display);
+  transition: translate 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .play-bonus li small {
-  font: 500 9px system-ui, sans-serif;
-  max-width: 54px;
+  position: absolute;
+  bottom: -14px;
+  left: 50%;
+  translate: -50% 0;
+  max-width: 64px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font: 700 9px var(--mono);
+  color: var(--ink-2);
 }
 .play-bonus li.claimed {
-  opacity: 0.45;
+  /* Only the coin's dashed outline is left on the table. */
+  margin-bottom: 0;
+  translate: 0 6px;
+  background: rgb(239 228 207 / 0.6);
+  border: 2px dashed var(--tan-2);
   box-shadow: none;
+  color: #9a8662;
 }
-.play-extra {
-  grid-area: extra;
+.play-bonus li.claimed::after {
+  content: 'Claimed';
+  position: absolute;
+  top: 16px;
+  left: -6px;
+  padding: 1px 4px;
+  background: var(--paper);
+  border: 2px solid #b03a2e;
+  color: #b03a2e;
+  font: 700 9px var(--mono);
+  text-transform: uppercase;
+  rotate: -18deg;
+  animation: stamp-down 420ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
 }
-.play-extra h3 {
-  margin: 18px 0 0;
-  font-size: 16px;
+
+/* ---------- Sheets: journal and scenic route ---------- */
+.play-sheet {
+  margin: auto;
+  width: min(560px, calc(100vw - 24px));
+  max-height: min(80dvh, 720px);
+  padding: 20px 22px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 6px 8px 0 var(--tan), 0 24px 48px -16px rgb(42 33 24 / 0.6);
+  overscroll-behavior: contain;
+}
+.play-sheet[open] {
+  animation: paper-in 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.play-sheet::backdrop {
+  background: rgb(42 33 24 / 0.45);
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.expedition .play-sheet h2 {
+  margin: 0;
+}
+.expedition .sheet-close {
+  background: var(--paper-2);
+  color: var(--ink);
+  box-shadow: var(--lift-sm);
+}
+.play-sheet h3 {
+  font: 800 18px var(--display);
+  margin: 16px 0 6px;
+}
+.journal {
+  list-style: none;
+  margin-bottom: 14px;
+  font-size: 13px;
+}
+.journal li {
+  padding: 6px 0;
+  border-top: 1px dashed var(--kraft-dot);
+}
+.journal li span {
+  color: var(--ink-2);
+  font-size: 11px;
+  font-weight: 700;
+  margin-right: 6px;
 }
 .big-spaces {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 10px 0;
+  margin: 8px 0 12px;
 }
-.big-spaces button {
+.expedition .big-spaces button {
   display: flex;
   gap: 4px;
   align-items: center;
+  background: var(--paper-2);
+  color: var(--ink);
+  box-shadow: var(--lift-sm);
+  padding: 6px 10px;
+}
+.big-spaces .goat-piece,
+.valley .goat-piece {
+  width: 26px;
 }
 .valley {
   list-style: none;
-  padding: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
+  gap: 8px 16px;
+  margin-bottom: 12px;
 }
 .valley li {
   display: flex;
   align-items: center;
   gap: 6px;
 }
-.play-journal {
-  grid-area: journal;
+.redeploy {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
 }
-.play-journal summary {
-  cursor: pointer;
-  font-weight: 600;
-  min-height: 24px;
+.redeploy label {
+  flex: 1;
+  min-width: 200px;
 }
-.play-journal ol {
-  margin: 10px 0 0;
-  padding-left: 22px;
-  font-size: 13px;
-}
-
-/* ---------- Tablets and phones: board first, dice docked at the bottom ---------- */
-@media (max-width: 900px) {
-  .play {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'status' 'players' 'board' 'turn' 'bonus' 'extra' 'journal';
-    gap: 12px;
-  }
-  .play-players ol {
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(150px, 1fr);
-    overflow-x: auto;
-  }
-  .play-players .collected {
-    display: none;
-  }
-  /* Controls stay within thumb reach while the board scrolls above them. */
-  .play-turn {
-    position: sticky;
-    bottom: 0;
-    z-index: 5;
-    padding: 12px;
-    border-radius: 14px 14px 0 0;
-    box-shadow: 0 -8px 24px rgb(35 62 53 / 0.18);
-  }
-  .play-turn h2,
-  .play-turn .play-note {
-    display: none;
-  }
-  .sum {
-    margin: 10px 0;
-  }
-}
-@media (max-width: 600px) {
-  .play-board {
-    padding: 12px 6px 8px;
-    border-radius: 14px;
-  }
-  .range {
-    gap: 4px;
-  }
-  .mountain-number {
-    font-size: 24px;
-  }
-  .mountain-tokens {
-    font-size: 9px;
-  }
-  .ledge {
-    min-height: 50px;
-    border-radius: 8px;
-  }
-  .goat-piece {
-    width: 26px;
-    height: 25px;
-  }
-  .climb {
-    font-size: 15px;
-    padding: 8px 1px;
-  }
-  /* Narrow columns show just the number; the verb stays in the accessible name. */
-  .climb-verb {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
-  .play .die {
-    width: 48px;
-    height: 48px;
-    font-size: 24px;
-  }
-  .tray {
-    gap: 6px;
-  }
+.redeploy button {
+  margin-bottom: 16px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .play .die span {
-    animation: none;
+/* A new roll's tray dice wait, hidden, until a thrown die lands on them (DiceRoll adds
+   .arrived); a timer shows them anyway if that never happens. */
+.tray.arriving .die-slot:not(.arrived) {
+  visibility: hidden;
+  animation: die-reveal 1ms linear 4s forwards;
+}
+@keyframes die-reveal {
+  to {
+    visibility: visible;
   }
 }
-.play kbd {
-  font: 600 11px system-ui, sans-serif;
-  padding: 1px 5px;
-  border: 1px solid #c4cdbf;
-  border-bottom-width: 2px;
-  border-radius: 4px;
-  background: #fff;
+.tray.arriving .die-slot.arrived .die {
+  animation: die-land 220ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+@keyframes die-land {
+  from {
+    translate: 0 -3px;
+  }
 }
 
 /* ---------- 3D dice thrown over the board on each new roll (pure CSS, see DiceRoll) ---------- */
-.play-board {
-  position: relative;
-}
 .dice-roll {
   position: absolute;
   inset: 0;
   z-index: 3;
   overflow: hidden;
-  border-radius: inherit;
   pointer-events: none;
   perspective: 900px;
-  animation: dice-fade 2.4s linear forwards;
+  /* Only a safety timer: DiceRoll clears the dice once they reach the tray. */
+  animation: dice-timer 4s linear forwards;
 }
-@keyframes dice-fade {
-  0%, 82% { opacity: 1; }
-  100% { opacity: 0; }
+@keyframes dice-timer {
+  to {
+    opacity: 1;
+  }
 }
 .thrown {
   --s: 54px;
@@ -558,18 +1087,30 @@
 }
 /* Thrown in from the near left, raised toward the player, then two settling bounces. */
 @keyframes dice-throw {
-  0% { transform: translate(-460px, 200px) translateZ(260px); }
-  50% { transform: translate(-40px, -10px) translateZ(0); }
-  63% { transform: translate(-14px, -36px) translateZ(0); }
-  77% { transform: translate(0, 0) translateZ(0); }
-  87% { transform: translate(0, -10px) translateZ(0); }
-  100% { transform: translate(0, 0) translateZ(0); }
+  0% {
+    transform: translate(-460px, 200px) translateZ(260px);
+  }
+  50% {
+    transform: translate(-40px, -10px) translateZ(0);
+  }
+  63% {
+    transform: translate(-14px, -36px) translateZ(0);
+  }
+  77% {
+    transform: translate(0, 0) translateZ(0);
+  }
+  87% {
+    transform: translate(0, -10px) translateZ(0);
+  }
+  100% {
+    transform: translate(0, 0) translateZ(0);
+  }
 }
 .cube {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
-  /* Tilted toward the player so three faces show; the rolled value faces front. */
+  /* Tumbles tilted toward the player, then lands square so only the rolled face shows. */
   animation: dice-spin 1.15s cubic-bezier(0.15, 0.55, 0.25, 1) calc(var(--i) * 70ms) both;
 }
 @keyframes dice-spin {
@@ -577,8 +1118,11 @@
     transform: rotateX(-24deg) rotateY(30deg) rotateX(calc(var(--rx) + var(--spin)))
       rotateY(calc(var(--ry) + var(--spin))) rotateZ(var(--spin));
   }
+  70% {
+    transform: rotateX(-14deg) rotateY(18deg) rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(0deg);
+  }
   to {
-    transform: rotateX(-24deg) rotateY(30deg) rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(0deg);
+    transform: rotateX(0deg) rotateY(0deg) rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(0deg);
   }
 }
 .face {
@@ -588,11 +1132,14 @@
   grid-template: repeat(3, 1fr) / repeat(3, 1fr);
   padding: 15%;
   border-radius: 18%;
-  background: radial-gradient(circle at 30% 25%, #ffffff, #e9e8dc);
+  background: #fffdf7;
   box-shadow:
-    inset 0 0 0 1px #c3ccbd,
-    inset 0 -4px 8px rgb(0 0 0 / 0.08);
+    inset 0 0 0 1px var(--kraft-dot),
+    inset 0 -4px 8px rgb(42 33 24 / 0.08);
   backface-visibility: hidden;
+}
+.landed .face:not(.up) {
+  visibility: hidden;
 }
 .face span {
   width: 70%;
@@ -601,17 +1148,513 @@
   border-radius: 50%;
 }
 .face span.pip {
-  background: #233e35;
-  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.6);
+  background: var(--ink);
 }
-.f1 { transform: translateZ(calc(var(--s) / 2)); }
-.f6 { transform: rotateY(180deg) translateZ(calc(var(--s) / 2)); }
-.f2 { transform: rotateY(90deg) translateZ(calc(var(--s) / 2)); }
-.f5 { transform: rotateY(-90deg) translateZ(calc(var(--s) / 2)); }
-.f3 { transform: rotateX(90deg) translateZ(calc(var(--s) / 2)); }
-.f4 { transform: rotateX(-90deg) translateZ(calc(var(--s) / 2)); }
-@media (max-width: 600px) {
-  .thrown {
-    --s: 40px;
+.f1 {
+  transform: translateZ(calc(var(--s) / 2));
+}
+.f6 {
+  transform: rotateY(180deg) translateZ(calc(var(--s) / 2));
+}
+.f2 {
+  transform: rotateY(90deg) translateZ(calc(var(--s) / 2));
+}
+.f5 {
+  transform: rotateY(-90deg) translateZ(calc(var(--s) / 2));
+}
+.f3 {
+  transform: rotateX(90deg) translateZ(calc(var(--s) / 2));
+}
+.f4 {
+  transform: rotateX(-90deg) translateZ(calc(var(--s) / 2));
+}
+
+/* ---------- Tablet portrait and narrow desktop: bonus joins the dock row ---------- */
+@media (max-width: 1000px) {
+  .play-turn {
+    gap: 12px 16px;
+    padding: 10px 14px;
   }
+  .play-bonus {
+    padding: 10px 14px;
+  }
+  .expedition .play-bonus h2 {
+    display: none;
+  }
+  .play-bonus li {
+    --c: 46px;
+    font-size: 18px;
+  }
+  .collected > span:not(.sr-only) {
+    --chip: 22px;
+    font-size: 11px;
+  }
+  .play-players .goat-piece {
+    width: 30px;
+  }
+  .score b {
+    font-size: 28px;
+  }
+  .play-tools {
+    flex-wrap: nowrap;
+  }
+  .play-meta {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* Name and score on top, tokens underneath, so narrow cards never overlap. */
+  .play-players li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'goat name score' 'tok tok tok';
+    gap: 4px 8px;
+  }
+  .play-players .goat-piece {
+    grid-area: goat;
+  }
+  .who {
+    display: contents;
+  }
+  .who-name {
+    grid-area: name;
+  }
+  .collected {
+    grid-area: tok;
+  }
+  .score {
+    grid-area: score;
+  }
+}
+
+/* ---------- Portrait tablets and phones: bonus strip above the dice dock ---------- */
+@media (max-width: 1000px) and (orientation: portrait) {
+  .play {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    grid-template-areas: 'status' 'players' 'board' 'bonus' 'turn';
+  }
+  .play-turn {
+    justify-content: space-between;
+  }
+  .play-bonus {
+    padding: 0 2px;
+    background: none;
+    box-shadow: none;
+    justify-content: center;
+  }
+  .expedition .play-bonus h2 {
+    display: block;
+    width: auto;
+  }
+}
+
+/* ---------- Portrait phones ---------- */
+@media (max-width: 699px) and (orientation: portrait) {
+  .expedition:has(.play) .expedition-header {
+    margin-bottom: 12px;
+  }
+  .play {
+    gap: 8px;
+  }
+  .play-status {
+    display: grid;
+    gap: 4px;
+  }
+  .play-status h1 {
+    font-size: 21px;
+  }
+  .play-hint {
+    display: none;
+  }
+  .play-tools {
+    justify-content: start;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  /* Round info gets its own line so the tool buttons fit beside the board switch. */
+  .play-meta {
+    flex: 1 0 100%;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 11px;
+  }
+  .expedition .play .tool {
+    padding: 6px 10px;
+    font-size: 11px;
+  }
+  .play-players ol {
+    gap: 6px;
+  }
+  .play-players li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: 'goat score' 'name name' 'tok tok';
+    gap: 2px 4px;
+    padding: 5px 6px;
+  }
+  .play-players li.active {
+    translate: 0 -2px;
+  }
+  .play-players .goat-piece {
+    grid-area: goat;
+    width: 24px;
+  }
+  .score {
+    grid-area: score;
+  }
+  .score b {
+    font-size: 20px;
+  }
+  .who-name {
+    font-size: 12px;
+  }
+  .who-name small {
+    display: none;
+  }
+  .collected {
+    gap: 2px;
+  }
+  .collected {
+    min-height: 20px;
+  }
+  .collected > span:not(.has, .bonus-chip, .sr-only) {
+    display: none;
+  }
+  .collected > span.has,
+  .collected > span.bonus-chip {
+    --chip: 20px;
+    font-size: 11px;
+  }
+  .turn-tag {
+    top: -8px;
+    right: 4px;
+    font-size: 8px;
+    padding: 1px 4px;
+  }
+  .play-turn {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: 'tray sum' 'actions actions';
+    gap: 8px 12px;
+    padding: 10px 12px;
+  }
+  .tray {
+    grid-area: tray;
+    gap: 6px;
+  }
+  .expedition .play .die {
+    width: 46px;
+    height: 46px;
+    border-radius: 8px;
+  }
+  .sum {
+    grid-area: sum;
+    justify-self: end;
+    text-align: right;
+  }
+  .sum strong {
+    font-size: 36px;
+  }
+  .play .actions,
+  .confirm {
+    grid-area: actions;
+  }
+  .play .actions button {
+    flex: 1;
+  }
+  .play-turn.over {
+    grid-template-columns: 1fr;
+    grid-template-areas: none;
+  }
+  .play-bonus ul {
+    gap: 8px;
+  }
+  .play-bonus li {
+    --c: 40px;
+    font-size: 15px;
+  }
+  .play-bonus li small {
+    display: none;
+  }
+  .play-bonus li.claimed::after {
+    top: 10px;
+    left: -8px;
+    font-size: 7px;
+  }
+  .play-sheet {
+    width: 100vw;
+    max-width: none;
+    margin: auto 0 0;
+    border-radius: 6px 6px 0 0;
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+  }
+}
+/* Short portrait phones (e.g. small iPhones with browser bars): tighter dock. */
+@media (max-width: 699px) and (orientation: portrait) and (max-height: 700px) {
+  .expedition .play .die {
+    width: 44px;
+    height: 44px;
+  }
+  .play-status {
+    display: flex;
+  }
+  .play-status h1 {
+    font-size: 18px;
+  }
+  .play-meta,
+  .expedition .play-bonus h2 {
+    display: none;
+  }
+  .play-tools {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  /* Short phones: tighter cards and labels leave the board room. */
+  .play-players li {
+    padding-block: 4px;
+    row-gap: 2px;
+  }
+  .collected > span.has,
+  .collected > span.bonus-chip {
+    --chip: 18px;
+    font-size: 10px;
+  }
+  .collected {
+    min-height: 18px;
+  }
+  .board-flat .mountain-number {
+    font-size: 20px;
+  }
+  .expedition .play .tool,
+  .expedition .play .view-switch .tool {
+    padding: 6px 7px;
+    min-width: 0;
+  }
+}
+
+/* ---------- Landscape phones: board on the left, everything else in a side column ---------- */
+@media (orientation: landscape) and (max-height: 520px) {
+  .expedition:has(.play) .expedition-header {
+    margin-bottom: 10px;
+    padding-top: max(4px, env(safe-area-inset-top));
+    padding-bottom: 0;
+  }
+  .expedition:has(.play) .brand {
+    min-height: 36px;
+    font-size: 17px;
+  }
+  .expedition:has(.play) .brand-mark {
+    width: 24px;
+    height: 23px;
+  }
+  .expedition:has(.play) .header-links > a,
+  .expedition:has(.play) .header-links .text-button {
+    min-height: 36px;
+  }
+  .play {
+    gap: 8px 12px;
+    grid-template-columns: minmax(0, 1fr) minmax(250px, 300px);
+    grid-template-rows: auto auto auto auto minmax(0, 1fr);
+    grid-template-areas:
+      'board status'
+      'board players'
+      'board turn'
+      'board bonus'
+      'board .';
+  }
+  .play-status h1 {
+    font-size: 18px;
+  }
+  .play-hint {
+    display: none;
+  }
+  .play-tools {
+    justify-content: start;
+    gap: 6px;
+  }
+  .play-status {
+    display: flex;
+    gap: 6px;
+  }
+  .play-meta {
+    display: none;
+  }
+  .expedition .play .tool {
+    padding: 6px 10px;
+    font-size: 11px;
+  }
+  .play-players ol {
+    grid-auto-flow: row;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .play-players li {
+    grid-template-areas: 'goat name score' 'goat tok score';
+    padding: 3px 8px 3px 4px;
+    gap: 1px 6px;
+  }
+  .play-players li.active {
+    translate: 0 -2px;
+  }
+  .collected > span:not(.has, .bonus-chip, .sr-only) {
+    display: none;
+  }
+  .collected > span.has,
+  .collected > span.bonus-chip {
+    --chip: 20px;
+    font-size: 11px;
+  }
+  .play-players .goat-piece {
+    width: 24px;
+  }
+  .score b {
+    font-size: 18px;
+  }
+  .who-name {
+    font-size: 11px;
+  }
+  .turn-tag {
+    top: -8px;
+    font-size: 8px;
+    padding: 1px 4px;
+  }
+  .play-turn {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-areas: 'tray sum' 'actions actions';
+    gap: 6px 10px;
+    padding: 8px 10px;
+  }
+  .tray {
+    grid-area: tray;
+    gap: 5px;
+  }
+  .expedition .play .die {
+    width: 44px;
+    height: 44px;
+    border-radius: 7px;
+  }
+  .sum {
+    grid-area: sum;
+    justify-self: end;
+  }
+  .sum strong {
+    font-size: 28px;
+  }
+  .play .actions,
+  .confirm {
+    grid-area: actions;
+  }
+  .play .actions button {
+    flex: 1;
+    padding: 8px;
+    font-size: 12px;
+  }
+  .play-bonus {
+    padding: 6px 10px;
+  }
+  .expedition .play-bonus h2 {
+    display: none;
+  }
+  .play-bonus li {
+    --c: 40px;
+    font-size: 14px;
+  }
+  .play-bonus li small {
+    display: none;
+  }
+}
+
+/* The confirmation's own button row is not a dock grid item. */
+.play .confirm .actions {
+  grid-area: auto;
+}
+
+/* Stroke icons inherit the text colour and sit on the text baseline. */
+.climb .icon {
+  margin-left: 0.2em;
+}
+.icon {
+  width: 1.05em;
+  height: 1.05em;
+  vertical-align: -0.16em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Wide 2D columns (2D on a desktop) have room for the verb again. */
+@container (min-width: 150px) {
+  .board-flat .climb-verb {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+  }
+}
+
+/* Phones: Undo shrinks to its arrow so Clear and End turn keep one line (the word stays for screen readers). */
+@media (max-width: 699px) and (orientation: portrait), (orientation: landscape) and (max-height: 520px) {
+  .play .actions .undo-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .play .actions button:has(.undo-label) {
+    flex: 0 0 44px;
+    padding-inline: 0;
+  }
+}
+
+/* The player whose turn it is: their goats get an orange outline, stand on an orange
+   halo and breathe. */
+.goat-piece.turn {
+  /* White ring, then orange: reads on every goat colour, the red and white ones included. */
+  filter: drop-shadow(1.2px 0 0 #fff) drop-shadow(-1.2px 0 0 #fff) drop-shadow(0 1.2px 0 #fff)
+    drop-shadow(0 -1.2px 0 #fff) drop-shadow(1.5px 0 0 var(--orange-hi))
+    drop-shadow(-1.5px 0 0 var(--orange-hi)) drop-shadow(0 1.5px 0 var(--orange-hi))
+    drop-shadow(0 -1.5px 0 var(--orange-hi)) drop-shadow(0 3px 3px rgb(42 33 24 / 0.35));
+  animation: goat-breathe 1.6s ease-in-out infinite;
+}
+.goat-piece.turn .goat-shadow {
+  display: inline;
+  fill: color-mix(in srgb, var(--orange-hi) 55%, transparent);
+}
+@keyframes goat-breathe {
+  50% {
+    translate: 0 -2px;
+  }
+}
+
+/* A mountain with no point tokens left: its button greys out (it can still be climbed). */
+.expedition .play-board .mountain.spent:not(.ready) .climb {
+  opacity: 0.55;
+  filter: grayscale(1);
+}
+.mountain.spent .mountain-tokens {
+  opacity: 0.55;
+}
+
+/* Goats sent to Green Valley, shown on the Scenic route button so they never just vanish. */
+/* Goats waiting in Green Valley, on a green pill so even the white goat shows. */
+.valley-badge {
+  display: inline-flex;
+  margin-left: 8px;
+  padding: 1px 6px 1px 8px;
+  border-radius: 999px;
+  background: var(--teal);
+  vertical-align: middle;
+}
+.valley-badge .goat-piece {
+  width: 20px;
+  margin-left: -3px;
 }

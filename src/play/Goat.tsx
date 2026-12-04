@@ -4,8 +4,8 @@ import type { CSSProperties } from 'react';
 const SILHOUETTE =
   'M31 6C40 6 48 14 50 23C50 25 49 26 47 25.5C43 25 39 22 35 24C31 26 30 29 31 33C31 37 32 39 34 41C42 36 48 35 55 35C66 35 75 40 82 45.5C85 45 87 42 91 40C94 42 94 45 94 47C93 50 87 53 85 56C83 59 84 63 84 66C83 70 80 73 77 76C79 78 80 80 80 82L78 93L65 93.5C64 88 63 83 62 80C56 79 52 79 49 79.5C47 80 48 84 48 87L48 93.5L35 94L34 81C29 78 26 75 25 71C23 66 22 60 19 58C17 59 15 63 13 64.5C10 64 8 61 6 58C3 55 2.5 52 2.5 46C2.5 38 3 33 5 30C7 27 11 25 14 23.5C14 15 20 6 31 6Z';
 
-/** Offsets of the stacked copies that form the wooden piece's thickness. */
-const DEPTH = [5, 4, 3, 2, 1];
+/** Stacked copies, back to front, that form the wooden piece's thickness. CSS sets their offset. */
+const DEPTH = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
 
 /** Load once per page: every goat draws this shape with <use>. */
 export function GoatDefs() {
@@ -54,19 +54,30 @@ export function Goat({
       aria-hidden={label ? undefined : true}
       {...data}
     >
-      {DEPTH.map((d) => (
-        <use key={d} href="#goat-shape" x={d * 0.9} y={d * 0.7} className="goat-edge" />
-      ))}
-      <use href="#goat-shape" className="goat-face" />
-      <use href="#goat-shape" fill="url(#goat-shine)" />
-      <text
-        x="56"
-        y="70"
-        textAnchor="middle"
-        className={light ? 'goat-initial dark' : 'goat-initial'}
-      >
-        {initial}
-      </text>
+      <ellipse cx="52" cy="99" rx="38" ry="10" className="goat-shadow" />
+      {/* On the isometric board the body is sheared into the table's perspective and turned uphill. */}
+      <g className="goat-body">
+        <g className="goat-turn">
+          {DEPTH.map((d) => (
+            <use
+              key={d}
+              href="#goat-shape"
+              className="goat-edge"
+              style={{ '--i': d } as CSSProperties}
+            />
+          ))}
+          <use href="#goat-shape" className="goat-face" />
+          <use href="#goat-shape" fill="url(#goat-shine)" />
+        </g>
+        <text
+          x="56"
+          y="70"
+          textAnchor="middle"
+          className={light ? 'goat-initial dark' : 'goat-initial'}
+        >
+          {initial}
+        </text>
+      </g>
     </svg>
   );
 }

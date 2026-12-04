@@ -60,21 +60,35 @@ export function useGoatHops(board: RefObject<HTMLElement | null>, change: unknow
           easing: 'ease-out',
         });
       } else if (dy >= 0) {
-        // Climbing (or sideways): leap up past the target, stretch in the air, squash on landing.
-        const rise = Math.min(70, 26 + Math.abs(dy) * 0.5);
-        el.animate(
-          [
-            { transform: `${start} scale(1)`, offset: 0 },
-            { transform: `${start} scale(1.12, 0.85)`, offset: 0.12 },
-            {
-              transform: `${base}translate(${dx * 0.45}px, ${dy * 0.45 - rise}px) scale(0.9, 1.15)`,
-              offset: 0.5,
-            },
-            { transform: `${base}translate(0, 0) scale(1.18, 0.8)`, offset: 0.84 },
-            { transform: `${base}translate(0, 0) scale(1)`, offset: 1 },
-          ],
-          { duration: 620, easing: 'cubic-bezier(0.33, 0, 0.25, 1)' }
+        // Climbing (or sideways): crouch, spring along a true arc leaning into the jump,
+        // land with a squash and settle. The arc is sampled so the path is a parabola.
+        const rise = Math.min(80, 30 + Math.abs(dy) * 0.6);
+        const h = el.getBoundingClientRect().height;
+        const air = (t: number) => {
+          const x = dx * (1 - t);
+          const y = dy * (1 - t) - 4 * rise * t * (1 - t);
+          const lean = dx >= 0 ? 1 : -1;
+          // Stretched and leaning forward on the way up, level and tucked at the top.
+          const tilt = lean * -12 * (1 - 2 * t);
+          const stretch = 1 + 0.12 * Math.abs(1 - 2 * t);
+          return `${base}translate(${x}px, ${y}px) rotate(${tilt}deg) scale(${2 - stretch}, ${stretch})`;
+        };
+        const frames: Keyframe[] = [
+          { transform: `${start} scale(1)`, offset: 0 },
+          {
+            transform: `${base}translate(${dx}px, ${dy + h * 0.1}px) scale(1.18, 0.8)`,
+            offset: 0.16,
+          },
+        ];
+        for (let t = 0; t <= 1.0001; t += 0.125) {
+          frames.push({ transform: air(t), offset: 0.2 + t * 0.6 });
+        }
+        frames.push(
+          { transform: `${base}translate(0, ${h * 0.12}px) scale(1.24, 0.76)`, offset: 0.87 },
+          { transform: `${base}translate(0, -3px) scale(0.96, 1.05)`, offset: 0.94 },
+          { transform: `${base}translate(0, 0) scale(1)`, offset: 1 }
         );
+        el.animate(frames, { duration: 620, easing: 'linear' });
       } else {
         // Knocked off: a small hop up, then a tumbling fall to the foot.
         el.animate(

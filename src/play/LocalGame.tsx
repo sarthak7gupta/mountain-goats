@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { GameState } from '../models';
 import type { Action } from '../multiplayer';
 import { applyAction, newGame } from '../rules';
+import { Icon } from './Icon';
 import PlayScreen from './PlayScreen';
 
 const SAVE_KEY = 'mountain-goats-local-v2';
@@ -24,7 +25,7 @@ function load(): Saved | null {
 /** Pass & play on one device: same screen and rules as online rooms, saved in this browser. */
 export default function LocalGame({ onExit }: { onExit: () => void }) {
   const [saved, setSaved] = useState<Saved | null>(load);
-  const [names, setNames] = useState(['', '']);
+  const [names, setNames] = useState(['Player 1', 'Player 2']);
   const [bigMountain, setBig] = useState(false);
   const [greenValley, setValley] = useState(false);
   const [error, setError] = useState('');
@@ -45,12 +46,12 @@ export default function LocalGame({ onExit }: { onExit: () => void }) {
       }
     };
     return (
-      <>
+      <main id="play" className="in-game">
         {error && (
           <div role="alert" className="error">
             {error}
             <button type="button" onClick={() => setError('')} aria-label="Dismiss error">
-              ×
+              <Icon name="close" />
             </button>
           </div>
         )}
@@ -60,7 +61,7 @@ export default function LocalGame({ onExit }: { onExit: () => void }) {
           canAct={!saved.game.gameOver}
           act={act}
           change={saved.revision}
-          status={`PASS & PLAY · ROUND ${saved.game.currentTurn}`}
+          status={`Pass & play · Round ${saved.game.currentTurn}`}
           leaveLabel="Quit game"
           onLeave={() => {
             if (window.confirm('Quit this game? It cannot be resumed.')) setSaved(null);
@@ -68,17 +69,15 @@ export default function LocalGame({ onExit }: { onExit: () => void }) {
           finishLabel="New game"
           onFinish={() => setSaved(null)}
         />
-      </>
+      </main>
     );
   }
 
   const filled = names.map((n) => n.trim());
   return (
-    <main id="play" className="lobby">
-      <p className="eyebrow">PASS &amp; PLAY</p>
+    <main id="play" className="lobby panel">
       <h1>One device, passed around the table.</h1>
       <form
-        className="panel"
         onSubmit={(e) => {
           e.preventDefault();
           setSaved({ game: newGame(filled, { bigMountain, greenValley }, roll), revision: 0 });
@@ -96,6 +95,8 @@ export default function LocalGame({ onExit }: { onExit: () => void }) {
                   maxLength={24}
                   required
                   autoComplete="off"
+                  // The default name is selected on focus, so typing replaces it.
+                  onFocus={(e) => e.currentTarget.select()}
                   onChange={(e) =>
                     setNames(names.map((old, j) => (j === i ? e.target.value : old)))
                   }
@@ -114,7 +115,11 @@ export default function LocalGame({ onExit }: { onExit: () => void }) {
             </div>
           ))}
           {names.length < 5 && (
-            <button type="button" className="secondary" onClick={() => setNames([...names, ''])}>
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => setNames([...names, `Player ${names.length + 1}`])}
+            >
               + Add player
             </button>
           )}
@@ -139,11 +144,11 @@ export default function LocalGame({ onExit }: { onExit: () => void }) {
           </label>
         </fieldset>
         <div className="invite-actions">
-          <button type="submit" disabled={filled.some((n) => !n)}>
+          <button type="submit" className="primary" disabled={filled.some((n) => !n)}>
             Start with {names.length} players
           </button>
           <button type="button" className="text-button" onClick={onExit}>
-            ← Back to multiplayer
+            <Icon name="left" /> Back to multiplayer
           </button>
         </div>
       </form>

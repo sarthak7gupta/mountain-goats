@@ -8,7 +8,8 @@ export type Action =
   | { type: 'move'; mountain: number }
   | { type: 'big'; target: number; source: string }
   | { type: 'redeploy'; mountain: number; source: string }
-  | { type: 'end' };
+  | { type: 'end' }
+  | { type: 'undo' };
 export type { Session } from './platform/protocol';
 export interface Expansions {
   bigMountain: boolean;
