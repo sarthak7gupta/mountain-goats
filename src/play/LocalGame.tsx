@@ -45,7 +45,7 @@ export default function LocalGame({ onExit }: { onExit: () => void }) {
       }
     };
     return (
-      <>
+      <main id="play" className="in-game">
         {error && (
           <div role="alert" className="error">
             {error}
@@ -60,7 +60,7 @@ export default function LocalGame({ onExit }: { onExit: () => void }) {
           canAct={!saved.game.gameOver}
           act={act}
           change={saved.revision}
-          status={`PASS & PLAY · ROUND ${saved.game.currentTurn}`}
+          status={`Pass & play · Round ${saved.game.currentTurn}`}
           leaveLabel="Quit game"
           onLeave={() => {
             if (window.confirm('Quit this game? It cannot be resumed.')) setSaved(null);
@@ -68,17 +68,15 @@ export default function LocalGame({ onExit }: { onExit: () => void }) {
           finishLabel="New game"
           onFinish={() => setSaved(null)}
         />
-      </>
+      </main>
     );
   }
 
   const filled = names.map((n) => n.trim());
   return (
-    <main id="play" className="lobby">
-      <p className="eyebrow">PASS &amp; PLAY</p>
+    <main id="play" className="lobby panel">
       <h1>One device, passed around the table.</h1>
       <form
-        className="panel"
         onSubmit={(e) => {
           e.preventDefault();
           setSaved({ game: newGame(filled, { bigMountain, greenValley }, roll), revision: 0 });
@@ -139,7 +137,7 @@ export default function LocalGame({ onExit }: { onExit: () => void }) {
           </label>
         </fieldset>
         <div className="invite-actions">
-          <button type="submit" disabled={filled.some((n) => !n)}>
+          <button type="submit" className="primary" disabled={filled.some((n) => !n)}>
             Start with {names.length} players
           </button>
           <button type="button" className="text-button" onClick={onExit}>

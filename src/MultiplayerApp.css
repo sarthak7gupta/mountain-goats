@@ -1,76 +1,831 @@
-.expedition{--ink:#233e35;--paper:#f5f2e9;--green:#285b48;color:var(--ink);background:var(--paper);min-height:100vh;font-family:system-ui,sans-serif;padding:0 max(20px,calc((100vw - 1240px)/2)) 24px;line-height:1.5}
-.expedition *{box-sizing:border-box}
-.expedition a{color:inherit}
-.expedition button{font:inherit;border:1px solid transparent;border-radius:8px;padding:12px 19px;background:var(--green);color:white;cursor:pointer;font-weight:650;min-height:44px}
-.expedition button:disabled{opacity:.42;cursor:default}
-.expedition :focus-visible{outline:3px solid #c37430;outline-offset:3px}
-.expedition .text-button{background:none;color:var(--ink);padding-left:0}
-.expedition .secondary{background:#e5e9de;color:var(--ink)}
-.expedition-header{display:flex;justify-content:space-between;align-items:center;padding:26px 0;border-bottom:1px solid #d6ddd1;margin-bottom:30px}
-.brand{display:flex;gap:12px;font-size:28px;font-weight:750;text-decoration:none;align-items:center}
-.brand span{font-size:20px}
-.brand small{display:block;font-size:11px;letter-spacing:.06em;font-weight:400}
-.eyebrow{font-size:11px;font-weight:750;letter-spacing:.14em;color:#607569}
-.expedition h1{font-family:Georgia,serif;font-weight:500;line-height:1.08;letter-spacing:-.035em}
-.welcome{display:grid;grid-template-columns:1.2fr 1fr;gap:70px;align-items:start;margin:50px 0}
-.intro h1{font-size:clamp(40px,5vw,72px);margin:24px 0}
-.intro>p:not(.eyebrow){max-width:440px;color:#596d61}
-.panel{background:#fffef8;border:1px solid #dce1d5;border-radius:14px;padding:26px;margin-bottom:22px}
-.panel h2{font-family:Georgia,serif;font-size:28px;font-weight:500;margin:8px 0 18px}
-.expedition label{display:block;font-size:14px;font-weight:600;margin-bottom:18px}
-.expedition label small{font-weight:400;color:#627166;margin-left:5px}
-.expedition input,.expedition select{display:block;width:100%;padding:12px;border:1px solid #a9b9ab;background:#fffefb;border-radius:7px;font:inherit;color:var(--ink);margin-top:7px;min-width:0}
-.expedition .check{display:flex;align-items:center;flex-wrap:wrap;gap:7px;font-size:14px}
-.expedition .check input{width:18px;margin:0}
-.expedition fieldset{border:0;padding:0;margin:0;min-width:0}
-.expedition legend{font-weight:700;margin-bottom:15px}
-.landscape{position:relative;display:flex;justify-content:center;align-items:baseline;height:220px;overflow:hidden;color:#6a8c69}
-.landscape span{font-family:Georgia,serif;font-size:240px;line-height:1}
-.landscape span:first-child{font-size:170px;margin-right:-70px;color:#9dac86}
-.landscape span:last-of-type{font-size:185px;margin-left:-85px;color:#385f4e}
-.landscape b{position:absolute;bottom:0;font-size:13px;letter-spacing:.6em}
-.error{background:#fbe7da;padding:15px;border-radius:8px;display:flex;align-items:center;justify-content:space-between}
-.expedition .error button{background:transparent;color:var(--ink)}
-.lobby{max-width:650px;margin:40px auto}
-.seat-list{padding-left:24px}
-.seat-list li{padding:12px;border-bottom:1px solid #ddd}
-.expedition details summary{cursor:pointer;font-weight:600}
-.expedition details li{font-size:13px;margin-bottom:8px}
-.expedition footer{padding:32px 0 8px;font-size:11px;color:#70806f;text-align:center}
-.skip{position:absolute;top:-100px}
-.skip:focus{top:0;background:white;padding:12px;z-index:10}
-.expedition pre{white-space:pre-wrap;background:#e9eddf;padding:20px;border-radius:8px;font-size:14px}
-@media(max-width:760px){.welcome{grid-template-columns:1fr;gap:24px;margin:20px 0}
-.intro h1{font-size:46px}
-.landscape{height:150px}
-.landscape span{font-size:170px}
-.landscape span:first-child{font-size:130px}
-.landscape span:last-of-type{font-size:140px}
-.panel{padding:20px}
-.brand span{font-size:17px}
-.brand small{font-size:9px}}
-.expedition .error{position:sticky;top:0;z-index:20;box-shadow:0 4px 14px rgba(35,62,53,.12)}
-.lobby button+.text-button{margin-left:12px}
-.public-rooms{list-style:none}
-.public-rooms li{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 0;border-top:1px solid #dce1d5}
-.public-rooms small{display:block;color:#627166;font-size:12px}
-@media(max-width:550px){.public-rooms li{align-items:start;flex-direction:column;gap:10px}}
-.welcome-side{display:grid;align-content:start;gap:0}
-.header-links{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-.account-chip{font-size:13px;font-weight:650;color:#42584c;background:#e5e9de;border-radius:999px;padding:6px 14px}
-.expedition .header-links .text-button{padding:0 4px;font-size:14px}
-.header-links>a{display:inline-flex;align-items:center;min-height:44px}
-.account-panel form{margin-top:6px}
-.account-panel .account-error{color:#a3372b;font-size:14px;font-weight:600}
-.account-panel .text-button{margin-top:12px}
-.my-rooms{list-style:none;margin:14px 0 20px}
-.my-rooms li{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid #dce1d5}
-.my-rooms small{display:block;color:#627166;font-size:12px}
-@media(max-width:900px){.welcome-side{grid-template-columns:1fr}}
-@media(max-width:550px){.my-rooms li{align-items:start;flex-direction:column;gap:10px}}
-@media(max-width:760px){.expedition-header{flex-wrap:wrap;gap:4px 16px;padding:14px 0}
-.brand small,.account-chip{display:none}
-.header-links{gap:4px 14px}}
-.invite-actions{display:flex;flex-wrap:wrap;gap:12px}
-.open-seat{color:#7a8a7e;font-style:italic}
-.local-player{display:flex;gap:10px;align-items:end}.local-player label{flex:1}.local-player button{margin-bottom:18px}
+/* App shell and home screens (welcome, lobby, account, open rooms) in the Paper-cut Expedition look. */
+.expedition {
+  --gutter: max(16px, calc((100vw - 1440px) / 2));
+  --rag-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M0 6L9 2L21 5L33 1L46 6L58 0L71 5L84 1L100 6V10H0Z'/%3E%3C/svg%3E");
+  --torn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M0 0H120V8L108 3L97 10L86 4L74 9L62 2L50 10L38 4L26 11L14 3L0 8Z' fill='%23fbf6ec'/%3E%3C/svg%3E");
+  --torn-shadow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M0 0H120V8L108 3L97 10L86 4L74 9L62 2L50 10L38 4L26 11L14 3L0 8Z' fill='%23d8c7a6'/%3E%3C/svg%3E");
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--gutter) max(12px, env(safe-area-inset-bottom));
+}
+.expedition a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+.expedition :focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
+}
+.expedition h1,
+.expedition h2 {
+  font-family: var(--display);
+  font-weight: 900;
+  letter-spacing: -0.015em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.expedition h2 {
+  font-size: 26px;
+  margin-bottom: 14px;
+}
+.expedition p {
+  text-wrap: pretty;
+}
+.fine {
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+/* ---------- Buttons: paper tabs that press down ---------- */
+.expedition button {
+  font: 700 14px/1.2 var(--mono);
+  min-height: 44px;
+  padding: 11px 18px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--paper);
+  cursor: pointer;
+  box-shadow: 2px 3px 0 var(--tan-2), 0 6px 10px -8px rgb(42 33 24 / 0.5);
+  transition:
+    translate 120ms ease-out,
+    box-shadow 120ms ease-out,
+    background-color 160ms ease-out;
+}
+.expedition button:not(:disabled):hover {
+  translate: 0 -1px;
+}
+.expedition button:not(:disabled):active {
+  translate: 2px 3px;
+  box-shadow: 0 0 0 transparent;
+}
+.expedition button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+.expedition .primary {
+  background: var(--orange);
+  color: #fff;
+  box-shadow: 3px 4px 0 var(--orange-deep), 0 10px 16px -10px rgb(126 44 14 / 0.6);
+}
+.expedition .secondary {
+  background: var(--paper-2);
+  color: var(--ink);
+  box-shadow: var(--lift-sm);
+}
+.expedition .text-button {
+  background: none;
+  color: var(--ink);
+  box-shadow: none;
+  padding: 11px 6px;
+  text-decoration: underline;
+  text-decoration-color: var(--tan-2);
+  text-decoration-thickness: 2px;
+}
+.expedition .text-button:not(:disabled):hover {
+  text-decoration-color: var(--orange);
+}
+
+/* ---------- Fields ---------- */
+.expedition label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-2);
+  margin-bottom: 16px;
+}
+.expedition label small {
+  font-weight: 500;
+  margin-left: 4px;
+}
+.expedition input:not([type='checkbox'], [type='radio']),
+.expedition select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 6px 2px;
+  border: 0;
+  border-bottom: 2px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+  font: 600 20px/1.2 var(--display);
+  color: var(--ink);
+}
+.expedition input::placeholder {
+  color: #9a8662;
+  font-weight: 400;
+}
+.expedition input:focus-visible,
+.expedition select:focus-visible {
+  outline: none;
+  border-bottom-color: var(--teal);
+  box-shadow: 0 2px 0 var(--teal);
+}
+.expedition select {
+  appearance: none;
+  padding-right: 28px;
+  background: linear-gradient(45deg, transparent 50%, var(--ink) 50%) right 12px center / 7px 7px
+      no-repeat,
+    linear-gradient(-45deg, transparent 50%, var(--ink) 50%) right 5px center / 7px 7px no-repeat;
+  cursor: pointer;
+}
+.expedition label.inline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.expedition label.inline select {
+  width: 96px;
+  margin: 0;
+}
+.expedition fieldset {
+  border: 0;
+  min-width: 0;
+}
+.expedition legend {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-2);
+  margin-bottom: 10px;
+}
+/* Checkboxes drawn as paper switches. */
+.expedition .check {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  min-height: 44px;
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.expedition .check small {
+  color: var(--ink-2);
+  font-size: 12px;
+  margin: 0;
+}
+.expedition .check input {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 42px;
+  height: 24px;
+  border-radius: 12px;
+  background: var(--kraft-dot);
+  box-shadow: inset 1px 2px 0 rgb(42 33 24 / 0.18);
+  cursor: pointer;
+  transition: background-color 160ms ease-out;
+}
+.expedition .check input::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 1px 2px 0 rgb(42 33 24 / 0.25);
+  transition: translate 180ms cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.expedition .check input:checked {
+  background: var(--teal);
+}
+.expedition .check input:checked::before {
+  translate: 18px 0;
+}
+.expedition .options {
+  display: grid;
+  margin-bottom: 18px;
+}
+/* Two-way choice drawn as a paper tab strip; real radios underneath for keyboard and screen readers. */
+.segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 2px solid var(--ink) !important;
+  border-radius: 4px;
+  margin-bottom: 20px;
+}
+.expedition .segmented label {
+  position: relative;
+  display: grid;
+  place-content: center;
+  min-height: 44px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 160ms ease-out, color 160ms ease-out;
+}
+.expedition .segmented label.on {
+  background: var(--ink);
+  color: var(--paper);
+}
+.segmented input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.segmented label:has(input:focus-visible) {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+  z-index: 1;
+}
+
+/* ---------- Header: a torn strip of paper across the top ---------- */
+.expedition-header {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  margin: 0 calc(-1 * var(--gutter)) 26px;
+  padding: max(10px, env(safe-area-inset-top)) var(--gutter) 6px;
+  background: var(--paper);
+}
+.expedition-header::before,
+.expedition-header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 12px;
+  background: var(--torn) 0 0 / 240px 100% repeat-x;
+  pointer-events: none;
+}
+.expedition-header::before {
+  background-image: var(--torn-shadow);
+  translate: 0 5px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font: 900 26px/1 var(--display);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.brand-mark {
+  width: 38px;
+  height: 37px;
+  transition: rotate 300ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.brand:hover .brand-mark {
+  rotate: -12deg;
+}
+.header-links {
+  display: flex;
+  align-items: center;
+  gap: 4px 14px;
+  flex-wrap: wrap;
+  justify-content: end;
+  font-size: 13px;
+  font-weight: 700;
+}
+.header-links > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+}
+.expedition .header-links .text-button {
+  font-size: 13px;
+  padding: 0 4px;
+}
+.expedition .header-links .header-cta {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0 14px;
+  border-radius: 4px;
+  text-decoration: none;
+}
+.account-chip {
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+/* ---------- Messages ---------- */
+.expedition .error {
+  position: sticky;
+  top: 8px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 6px 6px 6px 16px;
+  background: var(--paper);
+  border: 2px solid var(--orange);
+  box-shadow: var(--lift);
+  font-weight: 700;
+  animation: paper-in 360ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.expedition .error button {
+  background: none;
+  color: var(--ink);
+  box-shadow: none;
+  font-size: 22px;
+  min-width: 44px;
+  padding: 0;
+}
+.notice {
+  position: fixed;
+  left: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 30;
+  translate: -50% 0;
+  padding: 12px 18px;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 4px;
+  box-shadow: 0 10px 24px -10px rgb(42 33 24 / 0.6);
+  font-weight: 700;
+  animation: toast-in 300ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    translate: -50% 16px;
+  }
+}
+
+/* ---------- Paper cards ---------- */
+.panel {
+  position: relative;
+  background: var(--paper);
+  padding: 24px;
+  border-radius: 3px;
+  box-shadow: 5px 6px 0 var(--tan), 0 16px 28px -18px rgb(42 33 24 / 0.5);
+  margin-bottom: 26px;
+  animation: paper-in 520ms cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+.panel:nth-child(2) {
+  animation-delay: 90ms;
+}
+.panel:nth-child(3) {
+  animation-delay: 180ms;
+}
+.panel > p {
+  margin-bottom: 14px;
+}
+/* A card dropped onto the table: falls a little, settles with a slight turn. */
+@keyframes paper-in {
+  from {
+    opacity: 0;
+    transform: translateY(-18px) rotate(-1.5deg);
+  }
+}
+.start-card::before {
+  content: '';
+  position: absolute;
+  top: -11px;
+  left: calc(50% - 50px);
+  width: 100px;
+  height: 24px;
+  background: rgb(243 233 168 / 0.82);
+  rotate: -3deg;
+  box-shadow: 0 1px 2px rgb(42 33 24 / 0.15);
+}
+.start-card form > .primary,
+.start-card > .primary {
+  width: 100%;
+  min-height: 52px;
+  font-size: 15px;
+}
+.expedition .local-link {
+  display: block;
+  margin: 12px auto 0;
+  font-size: 13px;
+}
+.expedition pre {
+  white-space: pre-wrap;
+  background: var(--paper-2);
+  padding: 16px;
+  border-radius: 3px;
+  font: 600 14px/1.6 var(--mono);
+  margin-bottom: 14px;
+}
+
+/* ---------- Welcome ---------- */
+.welcome {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(340px, 460px);
+  gap: 24px 56px;
+  align-items: start;
+  flex: 1;
+}
+.intro {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+.intro h1 {
+  font-size: clamp(48px, 6.6vw, 104px);
+  line-height: 0.93;
+  letter-spacing: -0.025em;
+  animation: headline-in 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes headline-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+.intro-sub {
+  max-width: 46ch;
+  margin-top: 18px;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.intro-facts {
+  margin-top: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.welcome-side {
+  display: grid;
+  align-content: start;
+}
+
+/* ---------- Hero range: the board's six mountains in paper ---------- */
+.hero-range {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: end;
+  min-height: 300px;
+  margin-top: 28px;
+}
+.hero-peaks {
+  list-style: none;
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+.hero-peak {
+  display: grid;
+  gap: 10px;
+  animation: peak-rise 700ms cubic-bezier(0.2, 0.9, 0.3, 1.1) calc(200ms + var(--p) * 70ms) both;
+}
+@keyframes peak-rise {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+.hero-stack {
+  display: grid;
+  gap: 6px;
+  filter: drop-shadow(4px 5px 0 hsl(var(--h) 30% 42%));
+}
+.hero-ledge {
+  display: grid;
+  place-items: center;
+  height: clamp(38px, 5.4vh, 58px);
+  background: hsl(var(--h) 40% 70%);
+  mask: var(--rag-top) top / 100% 8px no-repeat, linear-gradient(#000 0 0) bottom / 100%
+      calc(100% - 7.5px) no-repeat;
+}
+.hero-ledge.summit {
+  height: clamp(44px, 6.4vh, 70px);
+  background: var(--paper);
+  mask: var(--peak-top) top / 100% 22px no-repeat, linear-gradient(#000 0 0) bottom / 100%
+      calc(100% - 21.5px) no-repeat;
+}
+.hero-peak b {
+  font: 900 30px/1 var(--display);
+  text-align: center;
+  color: hsl(var(--h) 45% 26%);
+}
+.hero-goat {
+  width: clamp(28px, 3.4vw, 44px);
+  height: auto;
+  animation: hero-hop 900ms cubic-bezier(0.3, 0.7, 0.4, 1) calc(900ms + var(--p) * 140ms) both;
+}
+/* Each goat leaps up onto its ledge after the range rises. */
+@keyframes hero-hop {
+  0% {
+    opacity: 0;
+    transform: translateY(70px);
+  }
+  45% {
+    opacity: 1;
+    transform: translateY(-26px) rotate(-8deg);
+  }
+  75% {
+    transform: translateY(3px) scaleY(0.9);
+  }
+  100% {
+    transform: none;
+  }
+}
+.hero-dice {
+  position: absolute;
+  top: 0;
+  right: 4%;
+  display: flex;
+  gap: 14px;
+}
+.hero-die {
+  --pip: radial-gradient(circle, var(--ink) 0 46%, transparent 52%);
+  width: 58px;
+  height: 58px;
+  border-radius: 12px;
+  background-color: #fffdf7;
+  box-shadow: 3px 4px 0 var(--tan), inset 0 0 0 1px var(--kraft-dot);
+  background-repeat: no-repeat;
+  background-size: 13px 13px;
+  animation: die-toss 1s cubic-bezier(0.2, 0.7, 0.3, 1) 500ms both;
+}
+.hero-die.d5 {
+  rotate: -8deg;
+  background-image: var(--pip), var(--pip), var(--pip), var(--pip), var(--pip);
+  background-position: 18% 18%, 82% 18%, 50% 50%, 18% 82%, 82% 82%;
+}
+.hero-die.d2 {
+  rotate: 6deg;
+  translate: 0 10px;
+  background-image: var(--pip), var(--pip);
+  background-position: 78% 22%, 22% 78%;
+  animation-delay: 620ms;
+}
+@keyframes die-toss {
+  0% {
+    opacity: 0;
+    transform: translate(-220px, -60px) rotate(-540deg) scale(0.7);
+  }
+  60% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(12deg);
+  }
+  80% {
+    transform: translateY(-8px) rotate(-4deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* ---------- Open rooms and account ---------- */
+.tickets,
+.my-rooms {
+  list-style: none;
+}
+.tickets li,
+.my-rooms li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 2px dashed var(--kraft-dot);
+}
+.tickets strong,
+.my-rooms strong {
+  font: 800 17px/1.2 var(--display);
+}
+.tickets small,
+.my-rooms small {
+  display: block;
+  color: var(--ink-2);
+  font-size: 12px;
+}
+.expedition .tickets button,
+.expedition .my-rooms button {
+  background: var(--paper-2);
+  color: var(--ink);
+  box-shadow: var(--lift-sm);
+}
+.account-panel form {
+  margin-top: 6px;
+}
+.account-panel form button {
+  width: 100%;
+}
+.account-panel .account-error {
+  color: #a3372b;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+.account-panel .text-button {
+  margin-top: 8px;
+}
+.my-rooms {
+  margin: 4px 0 16px;
+}
+
+/* ---------- Lobby, reconnecting and pass & play setup ---------- */
+.lobby {
+  width: min(100%, 640px);
+  margin: 12px auto 24px;
+}
+.lobby h1 {
+  font-size: clamp(32px, 5vw, 48px);
+  margin-bottom: 14px;
+}
+.room-stamp {
+  display: inline-block;
+  padding: 4px 12px;
+  border: 3px double var(--orange);
+  color: var(--orange);
+  font-size: 12px;
+  font-weight: 700;
+  rotate: -3deg;
+  animation: stamp 420ms cubic-bezier(0.3, 1.4, 0.5, 1) 300ms both;
+}
+.room-stamp b {
+  font: 900 22px/1 var(--display);
+  letter-spacing: 0.04em;
+  margin-left: 6px;
+}
+@keyframes stamp {
+  from {
+    opacity: 0;
+    scale: 1.8;
+  }
+}
+.invite-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.seat-list {
+  list-style: none;
+  margin: 20px 0 12px;
+}
+.seat-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 2px dashed var(--kraft-dot);
+  font: 700 18px/1.2 var(--display);
+  animation: paper-in 360ms ease-out both;
+}
+.seat-list small {
+  font: 500 12px var(--mono);
+  color: var(--ink-2);
+}
+.seat-no {
+  display: grid;
+  place-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--teal);
+  color: #fff;
+  font: 700 13px var(--mono);
+}
+.seat-list .open-seat {
+  color: var(--ink-2);
+  font: italic 500 16px var(--display);
+}
+.open-seat .seat-no {
+  background: none;
+  color: var(--ink-2);
+  border: 2px dashed var(--tan-2);
+}
+.lobby > .fine {
+  margin-bottom: 18px;
+}
+.local-player {
+  display: flex;
+  gap: 10px;
+  align-items: end;
+}
+.local-player label {
+  flex: 1;
+}
+.local-player button {
+  margin-bottom: 16px;
+}
+.lobby fieldset {
+  margin-bottom: 18px;
+}
+
+.skip {
+  position: absolute;
+  top: -100px;
+  left: 12px;
+  z-index: 50;
+}
+.skip:focus {
+  top: 8px;
+  background: var(--paper);
+  padding: 12px;
+  box-shadow: var(--lift);
+}
+.expedition footer {
+  padding: 24px 0 6px;
+  font-size: 11px;
+  color: var(--ink-2);
+  text-align: center;
+}
+
+/* ---------- In a game: the shell becomes one fixed screen, nothing scrolls ---------- */
+.expedition:has(.play) {
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+.expedition:has(.play) .expedition-header {
+  margin-bottom: 16px;
+  padding-bottom: 2px;
+}
+.expedition:has(.play) .brand {
+  font-size: 22px;
+}
+.expedition:has(.play) .brand-mark {
+  width: 32px;
+  height: 31px;
+}
+.expedition:has(.play) footer {
+  display: none;
+}
+.in-game {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 860px) {
+  /* Phones: the start card comes right after the headline; the range closes the page. */
+  .welcome {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .intro {
+    display: contents;
+  }
+  .welcome-side {
+    order: 1;
+    margin-top: 24px;
+  }
+  .hero-range {
+    order: 2;
+  }
+  .hero-range {
+    min-height: 220px;
+    margin-top: 18px;
+  }
+  .hero-dice {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  .expedition-header {
+    margin-bottom: 18px;
+  }
+  .expedition-header {
+    flex-wrap: nowrap;
+  }
+  .expedition .brand,
+  .expedition:has(.play) .brand {
+    font-size: 18px;
+    gap: 6px;
+  }
+  .expedition .brand-mark,
+  .expedition:has(.play) .brand-mark {
+    width: 28px;
+    height: 27px;
+  }
+  .header-links {
+    flex-wrap: nowrap;
+    gap: 0 8px;
+    white-space: nowrap;
+  }
+  .account-chip {
+    display: none;
+  }
+  .panel {
+    padding: 20px 16px;
+  }
+  .hero-peaks {
+    gap: 6px;
+  }
+  .hero-peak b {
+    font-size: 22px;
+  }
+  .tickets li,
+  .my-rooms li {
+    gap: 10px;
+  }
+}

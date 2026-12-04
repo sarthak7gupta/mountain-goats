@@ -69,7 +69,6 @@ export default function AccountPanel({ user, onUser, onResume, onError }: Props)
   if (user)
     return (
       <section className="panel account-panel" aria-label="Your account" id="account">
-        <p className="eyebrow">SIGNED IN</p>
         <h2>Hello, {user.username}</h2>
         <p>
           Your seat travels with your account. Sign in on any device to pick up where you left off.
@@ -105,7 +104,6 @@ export default function AccountPanel({ user, onUser, onResume, onError }: Props)
 
   return (
     <section className="panel account-panel" aria-label="Your account" id="account">
-      <p className="eyebrow">BASE CAMP ACCOUNT</p>
       <h2>{mode === 'login' ? 'Sign in' : 'Create an account'}</h2>
       <p>
         {mode === 'login'

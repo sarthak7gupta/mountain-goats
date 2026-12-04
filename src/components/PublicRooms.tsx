@@ -42,10 +42,9 @@ export default function PublicRooms({
     };
   }, []);
   return (
-    <section className="panel" aria-label="Public rooms">
-      <p className="eyebrow">FIND YOUR NEXT CREW</p>
-      <h2>Open expeditions</h2>
-      <p>
+    <section className="panel rooms-card" aria-labelledby="rooms-title">
+      <h2 id="rooms-title">Open rooms</h2>
+      <p className="fine">
         {requiresLogin
           ? 'Sign in to claim a seat in a public room. Your seat follows your account to every device.'
           : 'Join a public room as a guest. Enter your name above, choose a room, then join.'}
@@ -57,7 +56,7 @@ export default function PublicRooms({
       ) : !rooms.length ? (
         <p>No open expeditions yet. Create a public room and lead the way.</p>
       ) : (
-        <ul className="public-rooms">
+        <ul className="public-rooms tickets">
           {rooms.map((room) => (
             <li key={room.code}>
               <div>
@@ -70,6 +69,7 @@ export default function PublicRooms({
               </div>
               <button
                 type="button"
+                aria-label={`Choose room ${room.code}`}
                 onClick={() => {
                   onJoin(room.code);
                   // Take the player straight to the name field they still need to fill.
@@ -80,7 +80,7 @@ export default function PublicRooms({
                   field?.focus({ preventScroll: true });
                 }}
               >
-                Choose room {room.code}
+                Choose
               </button>
             </li>
           ))}

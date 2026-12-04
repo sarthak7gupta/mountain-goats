@@ -1,192 +1,256 @@
-/* In-game screen. Lives inside .expedition, which supplies --ink, --paper, --green and base controls. */
+/*
+ * In-game screen, Paper-cut Expedition. One fixed screen, never scrolls:
+ * status, players, board (takes what is left), dice dock and set bonus.
+ * Board: isometric table-top on wide or landscape screens, front view on portrait phones.
+ */
 .play {
+  flex: 1;
+  min-height: 0;
   display: grid;
-  gap: 16px 20px;
-  grid-template-columns: minmax(0, 1fr) minmax(300px, 340px);
+  gap: 12px 16px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
   grid-template-areas:
     'status status'
-    'board turn'
-    'board players'
-    'board bonus'
-    'extra extra'
-    'journal journal';
-  align-items: start;
-}
-.play h2 {
-  font: 650 13px/1.3 system-ui, sans-serif;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #4f6458;
-  margin: 0 0 10px;
+    'players players'
+    'board board'
+    'turn bonus';
 }
 .play-note {
-  font-size: 13px;
-  color: #56695d;
-  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--ink-2);
+  margin: 0 0 10px;
 }
-.play .play-secondary {
-  background: #e5e9de;
-  color: var(--ink);
-}
-.play .play-quiet {
-  background: none;
-  color: var(--ink);
-  border-color: #c9d2c4;
-}
-.play-turn,
-.play-players,
-.play-bonus,
-.play-extra,
-.play-journal {
-  background: #fffef8;
-  border: 1px solid #dce1d5;
-  border-radius: 14px;
-  padding: 16px;
+.play kbd {
+  font: 700 11px var(--mono);
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--paper-2);
+  box-shadow: 1px 2px 0 var(--tan);
 }
 
-/* ---------- Status ---------- */
+/* ---------- Status: whose turn, in big italic serif ---------- */
 .play-status {
   grid-area: status;
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: start;
-  gap: 16px;
-}
-.play-eyebrow {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  color: #56695d;
-  margin: 0;
-}
-.play-status h1 {
-  font-size: clamp(26px, 3.4vw, 38px);
-  margin: 4px 0;
-}
-.play-hint {
-  margin: 0;
-  color: #56695d;
-}
-
-/* ---------- Board: a range of six mountains, feet on one line, summits at different heights ---------- */
-.play-board {
-  grid-area: board;
-  background: linear-gradient(180deg, #dfe9e8 0%, #eef0e2 55%, #e2e5d2 100%);
-  border: 1px solid #d3dccd;
-  border-radius: 18px;
-  padding: 18px 14px 14px;
-}
-.range {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 10px;
-  align-items: stretch;
-}
-.mountain {
-  --hue: 115;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  gap: 8px 20px;
   min-width: 0;
 }
-.m-6 { --hue: 38; }
-.m-7 { --hue: 16; }
-.m-8 { --hue: 80; }
-.m-9 { --hue: 196; }
-.m-10 { --hue: 210; }
-.mountain-name {
+.play-title {
+  min-width: 0;
+}
+.play-status h1 {
+  font: italic 800 clamp(22px, 2.5vw, 34px) / 1.05 var(--display);
+  color: var(--orange);
+  letter-spacing: -0.01em;
+  animation: banner-in 520ms cubic-bezier(0.2, 0.9, 0.25, 1.2) both;
+}
+/* A new turn's heading slides in like a paper banner being pinned. */
+@keyframes banner-in {
+  from {
+    opacity: 0;
+    transform: translateX(-28px) rotate(-2deg);
+  }
+}
+.play-hint {
+  font-size: 12px;
+  color: var(--ink-2);
+  margin-top: 2px;
+}
+.play-tools {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  margin: 0;
-  line-height: 1.1;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: end;
 }
-.mountain-number {
-  font: 500 34px/1 Georgia, serif;
-  color: hsl(var(--hue) 40% 26%);
+.play-meta {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-2);
+  margin-right: 6px;
+  white-space: nowrap;
 }
-.mountain-tokens {
-  font: 600 11px system-ui, sans-serif;
-  color: #4f6458;
+.expedition .play .tool {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--lift-sm);
+  font-size: 12px;
+  padding: 8px 12px;
 }
+
+/* ---------- Players: a ribbon of paper tabs ---------- */
+.play-players {
+  grid-area: players;
+  min-width: 0;
+}
+.play-players ol {
+  list-style: none;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.play-players li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px 14px 8px 10px;
+  background: var(--paper);
+  border-radius: 3px;
+  box-shadow: var(--lift);
+  transition:
+    translate 260ms cubic-bezier(0.3, 1.4, 0.5, 1),
+    box-shadow 260ms ease-out;
+}
+.play-players li.active {
+  translate: 0 -4px;
+  box-shadow:
+    inset 0 -4px 0 var(--orange-hi),
+    3px 7px 0 var(--tan),
+    0 14px 20px -12px rgb(42 33 24 / 0.5);
+}
+.turn-tag {
+  position: absolute;
+  top: -9px;
+  right: 12px;
+  padding: 2px 8px;
+  background: var(--orange);
+  color: #fff;
+  font: normal 700 10px/1.4 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  rotate: 3deg;
+  animation: tag-in 420ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+@keyframes tag-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.6);
+  }
+}
+.play-players .goat-piece {
+  width: 36px;
+  height: auto;
+}
+.who {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.who-name {
+  font-weight: 700;
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.who-name small {
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.collected {
+  display: flex;
+  gap: 3px;
+}
+.collected > span {
+  display: grid;
+  place-content: center;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px dashed var(--tan-2);
+  color: var(--brown);
+  font-size: 10px;
+  font-weight: 700;
+}
+.collected > span.has {
+  background: var(--teal);
+  border: 1px solid var(--teal);
+  color: #fff;
+  rotate: -8deg;
+  animation: stamp-down 420ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+/* A token stamped onto the player's card. */
+@keyframes stamp-down {
+  from {
+    opacity: 0;
+    scale: 2.2;
+    rotate: 20deg;
+  }
+}
+.score {
+  display: grid;
+  justify-items: end;
+  line-height: 1;
+}
+.score b {
+  font: 900 34px/1 var(--display);
+  display: inline-block;
+  animation: bump 520ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+@keyframes bump {
+  from {
+    transform: translateY(-10px) scale(1.4);
+    color: var(--orange);
+  }
+}
+.score small {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+/* ---------- Board (shared by both views) ---------- */
+.play-board {
+  grid-area: board;
+  position: relative;
+  min-height: 0;
+  container-type: size;
+}
+.range,
 .ledges {
   list-style: none;
-  margin: 0;
-  padding: 0;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: end;
-  gap: 10px;
 }
-/* Each ledge is a block with a visible front edge, so the mountain reads as stacked stone. */
+.mountain-name {
+  margin: 0;
+}
+.mountain-number {
+  font: 900 44px/1 var(--display);
+  color: hsl(var(--h) 45% 26%);
+}
+.mountain-tokens {
+  display: grid;
+  place-content: center;
+  width: 58px;
+  height: 24px;
+  margin: 0 auto;
+  border: 2px solid var(--tan-2);
+  border-radius: 50%;
+  color: var(--brown);
+  font: 700 11px var(--mono);
+  white-space: nowrap;
+  rotate: -4deg;
+}
 .ledge {
-  position: relative;
-  min-height: 62px;
   display: flex;
   flex-wrap: wrap;
   align-content: center;
   justify-content: center;
-  gap: 2px;
-  padding: 6px 2px;
-  border-radius: 10px;
-  background: linear-gradient(180deg, hsl(var(--hue) 42% 82%), hsl(var(--hue) 36% 72%));
-  border: 1px solid hsl(var(--hue) 28% 58%);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.6),
-    0 6px 0 hsl(var(--hue) 30% 46%),
-    0 10px 12px -4px rgb(35 62 53 / 0.35);
+  min-width: 0;
 }
-.ledge.summit {
-  background: linear-gradient(180deg, #ffffff, hsl(var(--hue) 30% 90%));
-  border-color: #aebdc7;
-  box-shadow:
-    inset 0 1px 0 #fff,
-    0 6px 0 #8fa3b1,
-    0 10px 12px -4px rgb(35 62 53 / 0.35);
-}
-.ledge.summit::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: -9px;
-  translate: -50% 0;
-  border: 9px solid transparent;
-  border-top: 0;
-  border-bottom-color: #fff;
-  filter: drop-shadow(0 -1px 0 #aebdc7);
-}
-.ledge.base {
-  min-height: 52px;
-  background: hsl(var(--hue) 20% 86% / 0.6);
-  border-style: dashed;
-  box-shadow: none;
-}
-.climb {
-  width: 100%;
-  padding: 10px 4px;
-  font-size: 13px;
-}
-.mountain.ready .climb {
-  background: #c37430;
-  box-shadow: 0 4px 0 #8a4d1a;
-}
-.mountain.ready .ledges {
-  outline: 3px solid #c37430;
-  outline-offset: 4px;
-  border-radius: 12px;
-}
-
-/* ---------- Goat piece ---------- */
 .goat-piece {
-  width: 44px;
-  height: 43px;
+  width: 40px;
+  height: auto;
   flex-shrink: 0;
   overflow: visible;
-  filter: drop-shadow(0 3px 2px rgb(20 35 28 / 0.4));
+  filter: drop-shadow(0 3px 2px rgb(42 33 24 / 0.35));
 }
 .goat-edge {
   fill: color-mix(in srgb, var(--goat) 55%, #000);
@@ -197,303 +261,121 @@
   stroke-width: 1.5;
 }
 .goat-initial {
-  font: 800 30px system-ui, sans-serif;
+  font: 800 30px var(--mono);
   fill: #fff;
   paint-order: stroke;
   stroke: rgb(0 0 0 / 0.5);
   stroke-width: 4px;
 }
 .goat-initial.dark {
-  fill: #1d2f29;
+  fill: var(--ink);
   stroke: rgb(255 255 255 / 0.6);
 }
-
-/* ---------- Turn controls ---------- */
-.play-turn {
-  grid-area: turn;
-}
-.tray {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  border: 0;
-  padding: 0;
-  margin: 0;
-}
-.die-slot {
-  display: grid;
-  gap: 4px;
-  justify-items: center;
-}
-.play .die {
-  width: 58px;
-  height: 58px;
-  padding: 0;
-  border-radius: 12px;
-  font: 700 28px/1 system-ui, sans-serif;
-  color: var(--ink);
-  background: linear-gradient(180deg, #ffffff, #ecebdf);
-  border: 1px solid #c4cdbf;
-  box-shadow: 0 5px 0 #b3bea9, 0 9px 12px -6px rgb(35 62 53 / 0.45);
-}
-.play .die span {
-  display: block;
-  animation: die-tumble 0.5s cubic-bezier(0.3, 0.7, 0.4, 1);
-}
-.play .die.chosen {
-  color: #fff;
-  background: linear-gradient(180deg, #34705a, var(--green));
-  border-color: #163b2c;
-  box-shadow: 0 5px 0 #0f2e21, 0 9px 12px -6px rgb(16 46 33 / 0.6);
-}
-.play .die.used {
-  opacity: 1;
-  color: #8a978c;
-  background: #e8e9e0;
-  box-shadow: none;
-  text-decoration: line-through;
-}
-.play .die:not(:disabled):active {
-  translate: 0 4px;
-  box-shadow: 0 1px 0 #b3bea9;
-}
-.die-change {
-  width: 72px !important;
-  padding: 4px !important;
-  margin: 0 !important;
-  font-size: 12px !important;
-}
-@keyframes die-tumble {
-  0% { transform: translateY(-12px) rotate(-200deg) scale(0.6); opacity: 0; }
-  60% { transform: translateY(2px) rotate(12deg) scale(1.08); opacity: 1; }
-  100% { transform: none; }
-}
-.sum {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin: 14px 0;
+.expedition .climb {
   font-size: 13px;
-  font-weight: 600;
-  color: #4f6458;
-}
-.sum strong {
-  font: 500 40px/1 Georgia, serif;
-  color: var(--ink);
-}
-.play .actions {
-  display: flex;
-  gap: 10px;
-}
-.play .actions button {
-  flex: 1;
-}
-.confirm p {
-  margin: 0 0 8px;
-}
-
-/* ---------- Players ---------- */
-.play-players {
-  grid-area: players;
-}
-.play-players ol {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 6px;
-}
-.play-players li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
-  border-radius: 10px;
-  border: 1px solid transparent;
-}
-.play-players li.active {
-  background: #eef3ea;
-  border-color: var(--green);
-  box-shadow: inset 4px 0 0 var(--green);
-}
-.play-players .who {
-  flex: 1;
-  min-width: 0;
-  font-weight: 650;
-  overflow-wrap: anywhere;
-}
-.play-players .who small {
-  font-weight: 400;
-}
-.collected {
-  display: flex;
-  gap: 3px;
-  margin-top: 2px;
-}
-.collected > span {
-  font-size: 11px;
-  font-weight: 600;
-  min-width: 20px;
-  text-align: center;
-  border-radius: 999px;
-  color: #6c7b70;
-  border: 1px dashed #b7c2b4;
-}
-.collected > span.has {
-  color: #fff;
-  background: var(--green);
-  border: 1px solid var(--green);
-}
-.play-players .score {
-  font: 500 28px/1 Georgia, serif;
-  text-align: right;
-}
-.play-players .score small {
-  display: block;
-  font: 500 11px system-ui, sans-serif;
-  color: #56695d;
-}
-.play-players > button {
-  width: 100%;
-  margin-top: 12px;
-}
-
-/* ---------- Bonuses and expansions ---------- */
-.play-bonus {
-  grid-area: bonus;
-}
-.play-bonus ul {
-  list-style: none;
-  padding: 0;
-  margin: 12px 0 0;
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.play-bonus li {
-  width: 62px;
-  height: 62px;
-  border-radius: 50%;
-  display: grid;
-  place-content: center;
-  text-align: center;
-  font: 500 24px/1 Georgia, serif;
-  background: #f0e6c6;
-  border: 1px solid #b9a473;
-  box-shadow: 0 4px 0 #b9a473;
-}
-.play-bonus li small {
-  font: 500 9px system-ui, sans-serif;
-  max-width: 54px;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  padding: 8px 6px;
+  background: var(--paper);
+  color: var(--brown);
+  box-shadow: var(--lift-sm);
   white-space: nowrap;
 }
-.play-bonus li.claimed {
-  opacity: 0.45;
-  box-shadow: none;
+.expedition .climb:disabled {
+  opacity: 1;
+  color: #8f7a55;
 }
-.play-extra {
-  grid-area: extra;
+.expedition .mountain.ready .climb {
+  background: var(--orange);
+  color: #fff;
+  box-shadow: 3px 4px 0 var(--orange-deep), 0 10px 16px -10px rgb(126 44 14 / 0.6);
+  animation: nudge 1.4s ease-in-out infinite;
+  z-index: 2;
 }
-.play-extra h3 {
-  margin: 18px 0 0;
-  font-size: 16px;
-}
-.big-spaces {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 10px 0;
-}
-.big-spaces button {
-  display: flex;
-  gap: 4px;
-  align-items: center;
-}
-.valley {
-  list-style: none;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-}
-.valley li {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.play-journal {
-  grid-area: journal;
-}
-.play-journal summary {
-  cursor: pointer;
-  font-weight: 600;
-  min-height: 24px;
-}
-.play-journal ol {
-  margin: 10px 0 0;
-  padding-left: 22px;
-  font-size: 13px;
+/* The one playable mountain's button breathes so the eye finds it. */
+@keyframes nudge {
+  50% {
+    scale: 1.06;
+  }
 }
 
-/* ---------- Tablets and phones: board first, dice docked at the bottom ---------- */
-@media (max-width: 900px) {
-  .play {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'status' 'players' 'board' 'turn' 'bonus' 'extra' 'journal';
-    gap: 12px;
-  }
-  .play-players ol {
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(150px, 1fr);
-    overflow-x: auto;
-  }
-  .play-players .collected {
-    display: none;
-  }
-  /* Controls stay within thumb reach while the board scrolls above them. */
-  .play-turn {
-    position: sticky;
-    bottom: 0;
-    z-index: 5;
-    padding: 12px;
-    border-radius: 14px 14px 0 0;
-    box-shadow: 0 -8px 24px rgb(35 62 53 / 0.18);
-  }
-  .play-turn h2,
-  .play-turn .play-note {
-    display: none;
-  }
-  .sum {
-    margin: 10px 0;
-  }
-}
-@media (max-width: 600px) {
-  .play-board {
-    padding: 12px 6px 8px;
-    border-radius: 14px;
-  }
+/* ---------- Front view: portrait phones ---------- */
+@media (max-width: 699px) and (orientation: portrait) {
   .range {
+    height: 100%;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .mountain {
+    container-type: inline-size;
+    min-height: 0;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
     gap: 4px;
   }
+  .mountain-name {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    gap: 2px;
+  }
   .mountain-number {
-    font-size: 24px;
+    font-size: 26px;
   }
   .mountain-tokens {
+    width: auto;
+    height: 18px;
+    padding: 0 5px;
     font-size: 9px;
+    border-width: 1px;
+  }
+  .ledges {
+    min-height: 0;
+    display: grid;
+    gap: 4px;
+    grid-auto-rows: calc((100% - 16px) / 5);
+    align-content: end;
+    filter: drop-shadow(2px 3px 0 hsl(var(--h) 30% 42%));
   }
   .ledge {
-    min-height: 50px;
-    border-radius: 8px;
+    background: hsl(var(--h) 40% 70%);
+    mask:
+      var(--rag-top) top / 100% 6px no-repeat,
+      linear-gradient(#000 0 0) bottom / 100% calc(100% - 5.5px) no-repeat;
   }
-  .goat-piece {
-    width: 26px;
-    height: 25px;
+  .ledge.summit {
+    background: var(--paper);
+    mask:
+      var(--peak-top) top / 100% 12px no-repeat,
+      linear-gradient(#000 0 0) bottom / 100% calc(100% - 11.5px) no-repeat;
   }
-  .climb {
+  .ledge.base {
+    mask: none;
+    background: rgb(251 246 236 / 0.35);
+    border: 2px dashed var(--tan-2);
+    border-radius: 4px;
+  }
+  .ledge .goat-piece {
+    width: clamp(16px, 46cqi, 34px);
+  }
+  .ledge.base .goat-piece {
+    margin: -3px calc(clamp(16px, 46cqi, 34px) * -0.16);
+  }
+  .mountain.ready .ledges::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 50%;
+    width: 3px;
+    background: repeating-linear-gradient(0deg, var(--orange-hi) 0 7px, transparent 7px 12px);
+    animation: trail 900ms linear infinite;
+    pointer-events: none;
+  }
+  .ledges {
+    position: relative;
+  }
+  .expedition .climb {
+    min-height: 40px;
+    padding: 6px 0;
     font-size: 15px;
-    padding: 8px 1px;
   }
   /* Narrow columns show just the number; the verb stays in the accessible name. */
   .climb-verb {
@@ -504,47 +386,457 @@
     clip: rect(0 0 0 0);
     white-space: nowrap;
   }
-  .play .die {
-    width: 48px;
-    height: 48px;
-    font-size: 24px;
-  }
-  .tray {
-    gap: 6px;
+}
+@keyframes trail {
+  to {
+    background-position: 0 -12px;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .play .die span {
-    animation: none;
+/* ---------- Isometric table-top: desktop, tablet, landscape ---------- */
+@media (min-width: 700px), (orientation: landscape) {
+  .range {
+    /* Tile pitch: as large as the board allows. The diamond is about 9.2 tiles wide, 5.5 tall. */
+    --u: min(calc(100cqw / 9.3), calc(100cqh / 5.6));
+    --z: calc(var(--u) * 0.11);
+    --g: calc(var(--u) * 0.42);
+    position: absolute;
+    left: calc(50% + var(--u) * 0.3);
+    top: calc(50% + var(--u) * 0.2);
+    width: calc(6 * var(--u));
+    height: calc(6 * var(--u));
+    translate: -50% -50%;
+    transform: scaleY(0.5774) rotate(45deg);
+    display: grid;
+    grid-template-columns: repeat(6, var(--u));
+  }
+  .mountain {
+    position: relative;
+    display: grid;
+    grid-template-rows: calc(5 * var(--u)) var(--u);
+  }
+  .ledges {
+    grid-row: 1;
+    display: grid;
+    grid-auto-rows: var(--u);
+    align-content: end;
+  }
+  /* A tile raised by its level; its side drops straight down on screen. */
+  .ledge {
+    --d: calc(var(--lv, 0) * var(--z) + var(--u) * 0.07);
+    --side: hsl(var(--h) 30% 45%);
+    margin: calc(var(--u) * 0.05);
+    border-radius: calc(var(--u) * 0.05);
+    background: hsl(var(--h) 40% 70%);
+    translate: calc(var(--lv, 0) * var(--z) * -1) calc(var(--lv, 0) * var(--z) * -1);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.25),
+      calc(var(--d) * 0.2) calc(var(--d) * 0.2) 0 var(--side),
+      calc(var(--d) * 0.4) calc(var(--d) * 0.4) 0 var(--side),
+      calc(var(--d) * 0.6) calc(var(--d) * 0.6) 0 var(--side),
+      calc(var(--d) * 0.8) calc(var(--d) * 0.8) 0 var(--side),
+      var(--d) var(--d) 0 var(--side),
+      calc(var(--d) + var(--u) * 0.06) calc(var(--d) + var(--u) * 0.06) calc(var(--u) * 0.1)
+        rgb(42 33 24 / 0.3);
+    gap: 0;
+  }
+  .ledge.summit {
+    --side: #b9a984;
+    background: var(--paper);
+  }
+  .ledge.base {
+    --lv: 0;
+    background: rgb(251 246 236 / 0.4);
+    box-shadow: none;
+    outline: 2px dashed var(--tan-2);
+    outline-offset: calc(var(--u) * -0.06);
+  }
+  .mountain.ready .ledge:not(.base) {
+    outline: 3px dashed var(--orange-hi);
+    outline-offset: 3px;
+    animation: ready-glow 1.4s ease-in-out infinite;
+  }
+  @keyframes ready-glow {
+    50% {
+      outline-offset: 6px;
+    }
+  }
+  /* Number painted on the ground in front of each mountain. */
+  .mountain-name {
+    grid-row: 2;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: calc(var(--u) * 0.03);
+    margin: calc(var(--u) * 0.08);
+    border-radius: calc(var(--u) * 0.06);
+    background: var(--paper);
+    box-shadow:
+      calc(var(--u) * 0.04) calc(var(--u) * 0.04) 0 var(--tan),
+      calc(var(--u) * 0.08) calc(var(--u) * 0.08) calc(var(--u) * 0.1) rgb(42 33 24 / 0.2);
+  }
+  .mountain-number {
+    font-size: calc(var(--u) * 0.46);
+  }
+  .mountain-tokens {
+    width: auto;
+    height: auto;
+    padding: 0 calc(var(--u) * 0.06);
+    font-size: max(9px, calc(var(--u) * 0.11));
+    border-width: 1px;
+    rotate: none;
+  }
+  /* Goats stand upright: undo the board's tilt, then stand on the tile. */
+  .range [data-goat] {
+    width: var(--g);
+    transform: rotate(-45deg) scaleY(1.7321) translateY(-45%);
+  }
+  .ledge.base .goat-piece {
+    width: calc(var(--g) * 0.86);
+    margin: calc(var(--g) * -0.12);
+  }
+  /* Buttons stay flat and upright, in front of their mountain. */
+  .expedition .range .climb {
+    position: absolute;
+    left: 50%;
+    top: calc(6 * var(--u) + var(--u) * 0.4);
+    translate: -50% -50%;
+    transform: rotate(-45deg) scaleY(1.7321);
+    width: calc(var(--u) * 0.78);
+    min-width: 44px;
+    padding: 4px 2px;
+    border-radius: 999px;
+    font-size: clamp(11px, calc(var(--u) * 0.13), 14px);
+    background: var(--paper-2);
+    box-shadow:
+      inset 0 0 0 2px var(--tan-2),
+      2px 3px 0 var(--tan);
+  }
+  .expedition .range .climb:not(:disabled):hover,
+  .expedition .range .climb:not(:disabled):active {
+    translate: -50% -50%;
+  }
+  .expedition .range .mountain.ready .climb {
+    width: auto;
+    padding: 4px 12px;
+  }
+  .range .mountain:not(.ready) .climb-verb {
+    display: none;
+  }
+  @container (min-width: 1000px) {
+    .range .mountain:not(.ready) .climb-verb {
+      display: inline;
+    }
   }
 }
-.play kbd {
-  font: 600 11px system-ui, sans-serif;
-  padding: 1px 5px;
-  border: 1px solid #c4cdbf;
-  border-bottom-width: 2px;
+
+/* ---------- Dice dock ---------- */
+.play-turn {
+  grid-area: turn;
+  display: flex;
+  align-items: center;
+  gap: 14px 24px;
+  min-width: 0;
+  padding: 12px 18px;
+  background: var(--paper);
+  border-radius: 3px;
+  box-shadow: var(--lift);
+}
+.tray {
+  display: flex;
+  gap: 10px;
+  border: 0;
+}
+.die-slot {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+}
+.expedition .play .die {
+  width: 58px;
+  height: 58px;
+  padding: 0;
+  border-radius: 10px;
+  background: #fffdf7;
+  box-shadow:
+    inset 0 0 0 1px var(--kraft-dot),
+    3px 4px 0 var(--tan),
+    0 8px 12px -8px rgb(42 33 24 / 0.5);
+  transition:
+    translate 120ms ease-out,
+    box-shadow 160ms ease-out,
+    scale 200ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.pips {
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  width: 100%;
+  height: 100%;
+  padding: 18%;
+  animation: die-tumble 520ms cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+.pips i {
+  width: 72%;
+  aspect-ratio: 1;
+  place-self: center;
+  border-radius: 50%;
+}
+.pips i.pip {
+  background: var(--ink);
+}
+@keyframes die-tumble {
+  0% {
+    transform: translateY(-14px) rotate(-200deg) scale(0.6);
+    opacity: 0;
+  }
+  60% {
+    transform: translateY(2px) rotate(12deg) scale(1.08);
+    opacity: 1;
+  }
+}
+.expedition .play .die.chosen {
+  scale: 1.06;
+  box-shadow:
+    0 0 0 4px var(--teal),
+    3px 4px 0 4px var(--tan),
+    0 8px 12px -8px rgb(42 33 24 / 0.5);
+}
+.die.chosen .pip {
+  background: var(--teal);
+}
+.expedition .play .die.used {
+  opacity: 1;
+  background: var(--paper-2);
+  box-shadow: inset 0 0 0 1px var(--kraft-dot);
+}
+.die.used .pip {
+  background: #b5a37f;
+}
+.expedition .play .die-change {
+  width: 72px;
+  min-height: 32px;
+  margin: 0;
+  padding: 2px 18px 2px 2px;
+  font: 700 12px var(--mono);
+}
+.sum {
+  display: grid;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-2);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.sum strong {
+  font: 900 46px/1 var(--display);
+  color: var(--ink);
+  letter-spacing: 0;
+  animation: bump 420ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+.play .actions {
+  display: flex;
+  gap: 10px;
+}
+.confirm {
+  display: grid;
+  gap: 8px;
+  animation: paper-in 300ms ease-out both;
+}
+.confirm p {
+  font-size: 13px;
+}
+.play-turn.over {
+  justify-content: space-between;
+}
+.play-turn.over strong {
+  font: 800 20px var(--display);
+}
+
+/* ---------- Set bonus coins ---------- */
+.play-bonus {
+  grid-area: bonus;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  background: var(--paper);
+  border-radius: 3px;
+  box-shadow: var(--lift);
+}
+.expedition .play-bonus h2 {
+  font: 700 11px/1.3 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  margin: 0;
+  width: 6ch;
+}
+.play-bonus ul {
+  list-style: none;
+  display: flex;
+  gap: 10px;
+}
+.play-bonus li {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-content: center;
+  border-radius: 50%;
+  background: var(--gold);
+  border: 2px dashed var(--gold-deep);
+  box-shadow: 2px 3px 0 var(--gold-deep);
+  font: 900 22px/1 var(--display);
+}
+.play-bonus li small {
+  position: absolute;
+  bottom: -14px;
+  left: 50%;
+  translate: -50% 0;
+  max-width: 64px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 700 9px var(--mono);
+  color: var(--ink-2);
+}
+.play-bonus li.claimed {
+  background: var(--paper-2);
+  border-color: var(--tan-2);
+  box-shadow: none;
+  color: #9a8662;
+}
+.play-bonus li.claimed::after {
+  content: 'Claimed';
+  position: absolute;
+  top: 16px;
+  left: -6px;
+  padding: 1px 4px;
+  background: var(--paper);
+  border: 2px solid #b03a2e;
+  color: #b03a2e;
+  font: 700 9px var(--mono);
+  text-transform: uppercase;
+  rotate: -18deg;
+  animation: stamp-down 420ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+/* ---------- Sheets: journal and scenic route ---------- */
+.play-sheet {
+  margin: auto;
+  width: min(560px, calc(100vw - 24px));
+  max-height: min(80dvh, 720px);
+  padding: 20px 22px;
+  border: 0;
   border-radius: 4px;
-  background: #fff;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 6px 8px 0 var(--tan), 0 24px 48px -16px rgb(42 33 24 / 0.6);
+  overscroll-behavior: contain;
+}
+.play-sheet[open] {
+  animation: paper-in 360ms cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+.play-sheet::backdrop {
+  background: rgb(42 33 24 / 0.45);
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.expedition .play-sheet h2 {
+  margin: 0;
+}
+.expedition .sheet-close {
+  background: var(--paper-2);
+  color: var(--ink);
+  box-shadow: var(--lift-sm);
+}
+.play-sheet h3 {
+  font: 800 18px var(--display);
+  margin: 16px 0 6px;
+}
+.journal {
+  list-style: none;
+  margin-bottom: 14px;
+  font-size: 13px;
+}
+.journal li {
+  padding: 6px 0;
+  border-top: 1px dashed var(--kraft-dot);
+}
+.journal li span {
+  color: var(--ink-2);
+  font-size: 11px;
+  font-weight: 700;
+  margin-right: 6px;
+}
+.big-spaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+.expedition .big-spaces button {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  background: var(--paper-2);
+  color: var(--ink);
+  box-shadow: var(--lift-sm);
+  padding: 6px 10px;
+}
+.big-spaces .goat-piece,
+.valley .goat-piece {
+  width: 26px;
+}
+.valley {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+.valley li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.redeploy {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.redeploy label {
+  flex: 1;
+  min-width: 200px;
+}
+.redeploy button {
+  margin-bottom: 16px;
 }
 
 /* ---------- 3D dice thrown over the board on each new roll (pure CSS, see DiceRoll) ---------- */
-.play-board {
-  position: relative;
-}
 .dice-roll {
   position: absolute;
   inset: 0;
   z-index: 3;
   overflow: hidden;
-  border-radius: inherit;
   pointer-events: none;
   perspective: 900px;
   animation: dice-fade 2.4s linear forwards;
 }
 @keyframes dice-fade {
-  0%, 82% { opacity: 1; }
-  100% { opacity: 0; }
+  0%,
+  82% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 .thrown {
   --s: 54px;
@@ -558,12 +850,24 @@
 }
 /* Thrown in from the near left, raised toward the player, then two settling bounces. */
 @keyframes dice-throw {
-  0% { transform: translate(-460px, 200px) translateZ(260px); }
-  50% { transform: translate(-40px, -10px) translateZ(0); }
-  63% { transform: translate(-14px, -36px) translateZ(0); }
-  77% { transform: translate(0, 0) translateZ(0); }
-  87% { transform: translate(0, -10px) translateZ(0); }
-  100% { transform: translate(0, 0) translateZ(0); }
+  0% {
+    transform: translate(-460px, 200px) translateZ(260px);
+  }
+  50% {
+    transform: translate(-40px, -10px) translateZ(0);
+  }
+  63% {
+    transform: translate(-14px, -36px) translateZ(0);
+  }
+  77% {
+    transform: translate(0, 0) translateZ(0);
+  }
+  87% {
+    transform: translate(0, -10px) translateZ(0);
+  }
+  100% {
+    transform: translate(0, 0) translateZ(0);
+  }
 }
 .cube {
   position: absolute;
@@ -588,10 +892,10 @@
   grid-template: repeat(3, 1fr) / repeat(3, 1fr);
   padding: 15%;
   border-radius: 18%;
-  background: radial-gradient(circle at 30% 25%, #ffffff, #e9e8dc);
+  background: #fffdf7;
   box-shadow:
-    inset 0 0 0 1px #c3ccbd,
-    inset 0 -4px 8px rgb(0 0 0 / 0.08);
+    inset 0 0 0 1px var(--kraft-dot),
+    inset 0 -4px 8px rgb(42 33 24 / 0.08);
   backface-visibility: hidden;
 }
 .face span {
@@ -601,17 +905,392 @@
   border-radius: 50%;
 }
 .face span.pip {
-  background: #233e35;
-  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.6);
+  background: var(--ink);
 }
-.f1 { transform: translateZ(calc(var(--s) / 2)); }
-.f6 { transform: rotateY(180deg) translateZ(calc(var(--s) / 2)); }
-.f2 { transform: rotateY(90deg) translateZ(calc(var(--s) / 2)); }
-.f5 { transform: rotateY(-90deg) translateZ(calc(var(--s) / 2)); }
-.f3 { transform: rotateX(90deg) translateZ(calc(var(--s) / 2)); }
-.f4 { transform: rotateX(-90deg) translateZ(calc(var(--s) / 2)); }
-@media (max-width: 600px) {
-  .thrown {
-    --s: 40px;
+.f1 {
+  transform: translateZ(calc(var(--s) / 2));
+}
+.f6 {
+  transform: rotateY(180deg) translateZ(calc(var(--s) / 2));
+}
+.f2 {
+  transform: rotateY(90deg) translateZ(calc(var(--s) / 2));
+}
+.f5 {
+  transform: rotateY(-90deg) translateZ(calc(var(--s) / 2));
+}
+.f3 {
+  transform: rotateX(90deg) translateZ(calc(var(--s) / 2));
+}
+.f4 {
+  transform: rotateX(-90deg) translateZ(calc(var(--s) / 2));
+}
+
+/* ---------- Tablet portrait and narrow desktop: bonus joins the dock row ---------- */
+@media (max-width: 1000px) {
+  .play-turn {
+    gap: 12px 16px;
+    padding: 10px 14px;
   }
+  .play-bonus {
+    padding: 10px 14px;
+  }
+  .expedition .play-bonus h2 {
+    display: none;
+  }
+  .play-bonus li {
+    width: 44px;
+    height: 44px;
+    font-size: 18px;
+  }
+  .collected > span {
+    width: 18px;
+    height: 18px;
+    font-size: 9px;
+  }
+  .play-players .goat-piece {
+    width: 30px;
+  }
+  .score b {
+    font-size: 28px;
+  }
+  .play-tools {
+    flex-wrap: nowrap;
+  }
+  .play-meta {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* Name and score on top, tokens underneath, so narrow cards never overlap. */
+  .play-players li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'goat name score' 'tok tok tok';
+    gap: 4px 8px;
+  }
+  .play-players .goat-piece {
+    grid-area: goat;
+  }
+  .who {
+    display: contents;
+  }
+  .who-name {
+    grid-area: name;
+  }
+  .collected {
+    grid-area: tok;
+  }
+  .score {
+    grid-area: score;
+  }
+}
+
+/* ---------- Portrait tablets and phones: bonus strip above the dice dock ---------- */
+@media (max-width: 1000px) and (orientation: portrait) {
+  .play {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    grid-template-areas: 'status' 'players' 'board' 'bonus' 'turn';
+  }
+  .play-turn {
+    justify-content: space-between;
+  }
+  .play-bonus {
+    padding: 0 2px;
+    background: none;
+    box-shadow: none;
+    justify-content: center;
+  }
+  .expedition .play-bonus h2 {
+    display: block;
+    width: auto;
+  }
+}
+
+/* ---------- Portrait phones ---------- */
+@media (max-width: 699px) and (orientation: portrait) {
+  .expedition:has(.play) .expedition-header {
+    margin-bottom: 12px;
+  }
+  .play {
+    gap: 8px;
+  }
+  .play-status {
+    display: grid;
+    gap: 4px;
+  }
+  .play-status h1 {
+    font-size: 21px;
+  }
+  .play-hint {
+    display: none;
+  }
+  .play-tools {
+    justify-content: start;
+    gap: 6px;
+  }
+  .play-meta {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 11px;
+  }
+  .expedition .play .tool {
+    padding: 6px 10px;
+    font-size: 11px;
+  }
+  .play-players ol {
+    gap: 6px;
+  }
+  .play-players li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: 'goat score' 'name name' 'tok tok';
+    gap: 2px 4px;
+    padding: 5px 6px;
+  }
+  .play-players li.active {
+    translate: 0 -2px;
+  }
+  .play-players .goat-piece {
+    grid-area: goat;
+    width: 24px;
+  }
+  .score {
+    grid-area: score;
+  }
+  .score b {
+    font-size: 20px;
+  }
+  .score small {
+    display: none;
+  }
+  .who-name {
+    font-size: 10px;
+  }
+  .who-name small {
+    display: none;
+  }
+  .collected {
+    gap: 2px;
+  }
+  .collected > span {
+    width: auto;
+    flex: 1;
+    max-width: 9px;
+    height: 9px;
+    font-size: 0;
+    border-radius: 50%;
+  }
+  .turn-tag {
+    top: -8px;
+    right: 4px;
+    font-size: 8px;
+    padding: 1px 4px;
+  }
+  .play-turn {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: 'tray sum' 'actions actions';
+    gap: 8px 12px;
+    padding: 10px 12px;
+  }
+  .tray {
+    grid-area: tray;
+    gap: 6px;
+  }
+  .expedition .play .die {
+    width: 46px;
+    height: 46px;
+    border-radius: 8px;
+  }
+  .sum {
+    grid-area: sum;
+    justify-self: end;
+    text-align: right;
+  }
+  .sum strong {
+    font-size: 36px;
+  }
+  .play .actions,
+  .confirm {
+    grid-area: actions;
+  }
+  .play .actions button {
+    flex: 1;
+  }
+  .play-turn.over {
+    grid-template-columns: 1fr;
+    grid-template-areas: none;
+  }
+  .play-bonus ul {
+    gap: 8px;
+  }
+  .play-bonus li {
+    width: 34px;
+    height: 34px;
+    font-size: 15px;
+    border-width: 1px;
+  }
+  .play-bonus li small {
+    display: none;
+  }
+  .play-bonus li.claimed::after {
+    top: 10px;
+    left: -8px;
+    font-size: 7px;
+  }
+  .play-sheet {
+    width: 100vw;
+    max-width: none;
+    margin: auto 0 0;
+    border-radius: 6px 6px 0 0;
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+  }
+}
+/* Short portrait phones (e.g. small iPhones with browser bars): tighter dock. */
+@media (max-width: 699px) and (orientation: portrait) and (max-height: 700px) {
+  .expedition .play .die {
+    width: 40px;
+    height: 40px;
+  }
+  .mountain-tokens {
+    display: none !important;
+  }
+  .play-status {
+    display: flex;
+  }
+  .play-status h1 {
+    font-size: 18px;
+  }
+  .play-meta,
+  .expedition .play-bonus h2 {
+    display: none;
+  }
+}
+
+/* ---------- Landscape phones: board on the left, everything else in a side column ---------- */
+@media (orientation: landscape) and (max-height: 520px) {
+  .expedition:has(.play) .expedition-header {
+    display: none;
+  }
+  .expedition:has(.play) {
+    padding-top: max(8px, env(safe-area-inset-top));
+  }
+  .play {
+    gap: 8px 12px;
+    grid-template-columns: minmax(0, 1fr) minmax(250px, 300px);
+    grid-template-rows: auto auto auto auto minmax(0, 1fr);
+    grid-template-areas:
+      'board status'
+      'board players'
+      'board turn'
+      'board bonus'
+      'board .';
+  }
+  .play-status {
+    display: grid;
+    gap: 4px;
+  }
+  .play-status h1 {
+    font-size: 18px;
+  }
+  .play-hint {
+    display: none;
+  }
+  .play-tools {
+    justify-content: start;
+    gap: 6px;
+  }
+  .play-meta {
+    width: 100%;
+    font-size: 11px;
+  }
+  .expedition .play .tool {
+    padding: 6px 10px;
+    font-size: 11px;
+  }
+  .play-players ol {
+    grid-auto-flow: row;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .play-players li {
+    padding: 4px 8px 4px 4px;
+    gap: 6px;
+  }
+  .play-players li.active {
+    translate: 0 -2px;
+  }
+  .collected {
+    display: none;
+  }
+  .play-players .goat-piece {
+    width: 24px;
+  }
+  .score b {
+    font-size: 18px;
+  }
+  .score small {
+    display: none;
+  }
+  .who-name {
+    font-size: 11px;
+  }
+  .turn-tag {
+    display: none;
+  }
+  .play-turn {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-areas: 'tray sum' 'actions actions';
+    gap: 6px 10px;
+    padding: 8px 10px;
+  }
+  .tray {
+    grid-area: tray;
+    gap: 5px;
+  }
+  .expedition .play .die {
+    width: 38px;
+    height: 38px;
+    border-radius: 7px;
+  }
+  .sum {
+    grid-area: sum;
+    justify-self: end;
+  }
+  .sum strong {
+    font-size: 28px;
+  }
+  .play .actions,
+  .confirm {
+    grid-area: actions;
+  }
+  .play .actions button {
+    flex: 1;
+    padding: 8px;
+    font-size: 12px;
+  }
+  .play-bonus {
+    padding: 6px 10px;
+  }
+  .expedition .play-bonus h2 {
+    display: none;
+  }
+  .play-bonus li {
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+  }
+  .play-bonus li small {
+    display: none;
+  }
+}
+
+/* The confirmation's own button row is not a dock grid item. */
+.play .confirm .actions {
+  grid-area: auto;
 }
