@@ -179,7 +179,8 @@ export function createGameServer<State, Options>({
         throw new RoomError('Not found.', 404);
       }
       if (basePath !== '/' && pathname.startsWith(basePath)) pathname = `/${pathname.slice(basePath.length)}`;
-      if (pathname === '/') pathname = '/index.html';
+      // The app's own routes (/pass-and-play, /game) are client-side: serve the page for them.
+      if (pathname === '/' || !extname(pathname)) pathname = '/index.html';
       const file = resolve(root, `.${pathname}`);
       if (!file.startsWith(`${root}/`)) throw new RoomError('Not found.', 404);
       const data = await readFile(file).catch(() => {
