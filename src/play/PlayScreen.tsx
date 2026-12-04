@@ -123,15 +123,14 @@ export default function PlayScreen({
   const selectedSource = locations.includes(source) ? source : locations[0] || '';
   const scenic = !!(game.expansions?.bigMountain || game.expansions?.greenValley);
 
-  // One letter per goat, two when players share a first letter.
+  // Match the player card. Add a seat number when players share a first letter.
   const initials: Partial<Record<PlayerColor, string>> = {};
-  for (const p of game.players) {
-    const first = p.name.trim().slice(0, 1).toUpperCase();
-    const shared = game.players.some(
-      (o) => o !== p && o.name.trim().slice(0, 1).toUpperCase() === first
-    );
-    initials[p.color] = shared ? p.name.trim().slice(0, 2).toUpperCase() : first || '?';
-  }
+  const firstLetters = game.players.map((p) => p.name.trim().slice(0, 1).toUpperCase() || '?');
+  game.players.forEach((p, i) => {
+    const first = firstLetters[i];
+    initials[p.color] =
+      firstLetters.indexOf(first) === firstLetters.lastIndexOf(first) ? first : `${first}${i + 1}`;
+  });
   const nameOf = (color: PlayerColor) => game.players.find((p) => p.color === color)?.name ?? color;
   /** `place` (e.g. `red@7`) stays the same while a goat climbs one mountain, so it can hop. */
   const goat = (color: PlayerColor, place?: string, step?: string, label = nameOf(color)) => (
@@ -651,7 +650,7 @@ export default function PlayScreen({
             )}
             <div className="redeploy">
               <label>
-                Return goat to an empty mountain foot
+                Return an expansion goat to an empty mountain foot
                 <select
                   disabled={!canAct}
                   value={recallTarget}
@@ -666,7 +665,12 @@ export default function PlayScreen({
               </label>
               <button
                 type="button"
-                disabled={!canAct || engine.hasGoat(recallTarget as CellNumber) || !selectedSource}
+                disabled={
+                  !canAct ||
+                  engine.hasGoat(recallTarget as CellNumber) ||
+                  !selectedSource ||
+                  selectedSource.startsWith('mountain:')
+                }
                 onClick={() =>
                   act({ type: 'redeploy', mountain: recallTarget, source: selectedSource })
                 }

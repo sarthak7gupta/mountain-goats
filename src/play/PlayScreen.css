@@ -1042,12 +1042,12 @@
 /* A new roll's tray dice wait, hidden, until a thrown die lands on them (DiceRoll adds
    .arrived); a timer shows them anyway if that never happens. */
 .tray.arriving .die-slot:not(.arrived) {
-  opacity: 0;
+  visibility: hidden;
   animation: die-reveal 1ms linear 4s forwards;
 }
 @keyframes die-reveal {
   to {
-    opacity: 1;
+    visibility: visible;
   }
 }
 .tray.arriving .die-slot.arrived .die {
@@ -1308,9 +1308,6 @@
   .score b {
     font-size: 20px;
   }
-  .score small {
-    display: none;
-  }
   .who-name {
     font-size: 12px;
   }
@@ -1398,8 +1395,8 @@
 /* Short portrait phones (e.g. small iPhones with browser bars): tighter dock. */
 @media (max-width: 699px) and (orientation: portrait) and (max-height: 700px) {
   .expedition .play .die {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
   }
   .play-status {
     display: flex;
@@ -1516,9 +1513,6 @@
   .score b {
     font-size: 18px;
   }
-  .score small {
-    display: none;
-  }
   .who-name {
     font-size: 11px;
   }
@@ -1539,8 +1533,8 @@
     gap: 5px;
   }
   .expedition .play .die {
-    width: 38px;
-    height: 38px;
+    width: 44px;
+    height: 44px;
     border-radius: 7px;
   }
   .sum {

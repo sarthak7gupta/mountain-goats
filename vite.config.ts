@@ -1,3 +1,5 @@
+import { copyFile, mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
@@ -7,7 +9,21 @@ const base = process.env.VITE_BASE_PATH || '/mountain-goats/';
 
 export default defineConfig({
   base,
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      name: 'static-play-routes',
+      apply: 'build',
+      async writeBundle({ dir }) {
+        if (!dir) return;
+        // Static hosts such as GitHub Pages serve directory indexes without an SPA fallback.
+        for (const route of ['pass-and-play', 'game']) {
+          await mkdir(join(dir, route), { recursive: true });
+          await copyFile(join(dir, 'index.html'), join(dir, route, 'index.html'));
+        }
+      },
+    },
+  ],
   server: {
     port: 3000,
   },

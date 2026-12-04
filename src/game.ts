@@ -707,6 +707,7 @@ export class GameEngine {
       target > 10 ||
       !Number.isInteger(target) ||
       this.hasGoat(target) ||
+      source.startsWith('mountain:') ||
       !this.removeGoat(source)
     )
       return false;

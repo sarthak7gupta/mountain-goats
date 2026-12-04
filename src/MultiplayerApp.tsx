@@ -97,7 +97,7 @@ export default function MultiplayerApp() {
   // In a room: /game. Without one (left, expired, or opened /game cold): back home.
   useEffect(() => {
     if (offline) return;
-    if (session) go('game');
+    if (session) go('game', true);
     else if (configured && ROUTE.test(location.pathname)) go('', true);
   }, [session, configured, offline]);
   const game = room?.state ?? null;

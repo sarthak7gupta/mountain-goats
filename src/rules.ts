@@ -25,7 +25,10 @@ export function applyAction(
     const before = stack.at(-1);
     if (!before || state.gameOver) throw new IllegalAction();
     const restored = GameEngine.fromState(structuredClone({ ...before, undo: stack.slice(0, -1) }));
-    restored.addLog('took back a move');
+    const remaining = stack.length - 1;
+    restored.addLog(
+      `Took back a move. ${remaining} ${remaining === 1 ? 'move' : 'moves'} left to undo.`
+    );
     return restored.state;
   }
   const engine = GameEngine.fromState(structuredClone(state));

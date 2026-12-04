@@ -22,7 +22,19 @@ it('takes back a climb within the turn, restoring goats, dice and the stack', ()
   expect(undone.playerPieces).toEqual(before.playerPieces);
   expect(undone.dice).toEqual(before.dice);
   expect(undone.undo).toEqual([]);
-  expect(undone.gameLog.at(-1)?.action).toBe('took back a move');
+  expect(undone.gameLog.at(-1)?.action).toBe('Took back a move. 0 moves left to undo.');
+});
+
+it('announces the remaining history after each consecutive undo', () => {
+  const first = applyAction(chosen(), { type: 'move', mountain: 8 }, fours) as GameState;
+  const thirdDie = applyAction(first, { type: 'select', index: 2 }, fours) as GameState;
+  const fourthDie = applyAction(thirdDie, { type: 'select', index: 3 }, fours) as GameState;
+  const second = applyAction(fourthDie, { type: 'move', mountain: 8 }, fours) as GameState;
+
+  const previous = applyAction(second, { type: 'undo' }, fours) as GameState;
+  expect(previous.gameLog.at(-1)?.action).toContain('1 move left to undo');
+  const original = applyAction(previous, { type: 'undo' }, fours) as GameState;
+  expect(original.gameLog.at(-1)?.action).toContain('0 moves left to undo');
 });
 
 it('allows no undo before a move or after the turn ends', () => {
