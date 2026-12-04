@@ -1,0 +1,529 @@
+/* In-game screen. Lives inside .expedition, which supplies --ink, --paper, --green and base controls. */
+.play {
+  display: grid;
+  gap: 16px 20px;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 340px);
+  grid-template-areas:
+    'status status'
+    'board turn'
+    'board players'
+    'board bonus'
+    'extra extra'
+    'journal journal';
+  align-items: start;
+}
+.play h2 {
+  font: 650 13px/1.3 system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #4f6458;
+  margin: 0 0 10px;
+}
+.play-note {
+  font-size: 13px;
+  color: #56695d;
+  margin: 8px 0 0;
+}
+.play .play-secondary {
+  background: #e5e9de;
+  color: var(--ink);
+}
+.play .play-quiet {
+  background: none;
+  color: var(--ink);
+  border-color: #c9d2c4;
+}
+.play-turn,
+.play-players,
+.play-bonus,
+.play-extra,
+.play-journal {
+  background: #fffef8;
+  border: 1px solid #dce1d5;
+  border-radius: 14px;
+  padding: 16px;
+}
+
+/* ---------- Status ---------- */
+.play-status {
+  grid-area: status;
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 16px;
+}
+.play-eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #56695d;
+  margin: 0;
+}
+.play-status h1 {
+  font-size: clamp(26px, 3.4vw, 38px);
+  margin: 4px 0;
+}
+.play-hint {
+  margin: 0;
+  color: #56695d;
+}
+
+/* ---------- Board: a range of six mountains, feet on one line, summits at different heights ---------- */
+.play-board {
+  grid-area: board;
+  background: linear-gradient(180deg, #dfe9e8 0%, #eef0e2 55%, #e2e5d2 100%);
+  border: 1px solid #d3dccd;
+  border-radius: 18px;
+  padding: 18px 14px 14px;
+}
+.range {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  align-items: stretch;
+}
+.mountain {
+  --hue: 115;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.m-6 { --hue: 38; }
+.m-7 { --hue: 16; }
+.m-8 { --hue: 80; }
+.m-9 { --hue: 196; }
+.m-10 { --hue: 210; }
+.mountain-name {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  line-height: 1.1;
+}
+.mountain-number {
+  font: 500 34px/1 Georgia, serif;
+  color: hsl(var(--hue) 40% 26%);
+}
+.mountain-tokens {
+  font: 600 11px system-ui, sans-serif;
+  color: #4f6458;
+}
+.ledges {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  gap: 10px;
+}
+/* Each ledge is a block with a visible front edge, so the mountain reads as stacked stone. */
+.ledge {
+  position: relative;
+  min-height: 62px;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 2px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, hsl(var(--hue) 42% 82%), hsl(var(--hue) 36% 72%));
+  border: 1px solid hsl(var(--hue) 28% 58%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.6),
+    0 6px 0 hsl(var(--hue) 30% 46%),
+    0 10px 12px -4px rgb(35 62 53 / 0.35);
+}
+.ledge.summit {
+  background: linear-gradient(180deg, #ffffff, hsl(var(--hue) 30% 90%));
+  border-color: #aebdc7;
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 6px 0 #8fa3b1,
+    0 10px 12px -4px rgb(35 62 53 / 0.35);
+}
+.ledge.summit::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -9px;
+  translate: -50% 0;
+  border: 9px solid transparent;
+  border-top: 0;
+  border-bottom-color: #fff;
+  filter: drop-shadow(0 -1px 0 #aebdc7);
+}
+.ledge.base {
+  min-height: 52px;
+  background: hsl(var(--hue) 20% 86% / 0.6);
+  border-style: dashed;
+  box-shadow: none;
+}
+.climb {
+  width: 100%;
+  padding: 10px 4px;
+  font-size: 13px;
+}
+.mountain.ready .climb {
+  background: #c37430;
+  box-shadow: 0 4px 0 #8a4d1a;
+}
+.mountain.ready .ledges {
+  outline: 3px solid #c37430;
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+/* ---------- Goat piece ---------- */
+.goat-piece {
+  width: 44px;
+  height: 43px;
+  flex-shrink: 0;
+  overflow: visible;
+  filter: drop-shadow(0 3px 2px rgb(20 35 28 / 0.4));
+}
+.goat-edge {
+  fill: color-mix(in srgb, var(--goat) 55%, #000);
+}
+.goat-face {
+  fill: var(--goat);
+  stroke: color-mix(in srgb, var(--goat) 70%, #000);
+  stroke-width: 1.5;
+}
+.goat-initial {
+  font: 800 30px system-ui, sans-serif;
+  fill: #fff;
+  paint-order: stroke;
+  stroke: rgb(0 0 0 / 0.5);
+  stroke-width: 4px;
+}
+.goat-initial.dark {
+  fill: #1d2f29;
+  stroke: rgb(255 255 255 / 0.6);
+}
+
+/* ---------- Turn controls ---------- */
+.play-turn {
+  grid-area: turn;
+}
+.tray {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.die-slot {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+}
+.play .die {
+  width: 58px;
+  height: 58px;
+  padding: 0;
+  border-radius: 12px;
+  font: 700 28px/1 system-ui, sans-serif;
+  color: var(--ink);
+  background: linear-gradient(180deg, #ffffff, #ecebdf);
+  border: 1px solid #c4cdbf;
+  box-shadow: 0 5px 0 #b3bea9, 0 9px 12px -6px rgb(35 62 53 / 0.45);
+}
+.play .die span {
+  display: block;
+  animation: die-tumble 0.5s cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+.play .die.chosen {
+  color: #fff;
+  background: linear-gradient(180deg, #34705a, var(--green));
+  border-color: #163b2c;
+  box-shadow: 0 5px 0 #0f2e21, 0 9px 12px -6px rgb(16 46 33 / 0.6);
+}
+.play .die.used {
+  opacity: 1;
+  color: #8a978c;
+  background: #e8e9e0;
+  box-shadow: none;
+  text-decoration: line-through;
+}
+.play .die:not(:disabled):active {
+  translate: 0 4px;
+  box-shadow: 0 1px 0 #b3bea9;
+}
+.die-change {
+  width: 72px !important;
+  padding: 4px !important;
+  margin: 0 !important;
+  font-size: 12px !important;
+}
+@keyframes die-tumble {
+  0% { transform: translateY(-12px) rotate(-200deg) scale(0.6); opacity: 0; }
+  60% { transform: translateY(2px) rotate(12deg) scale(1.08); opacity: 1; }
+  100% { transform: none; }
+}
+.sum {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 14px 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #4f6458;
+}
+.sum strong {
+  font: 500 40px/1 Georgia, serif;
+  color: var(--ink);
+}
+.play .actions {
+  display: flex;
+  gap: 10px;
+}
+.play .actions button {
+  flex: 1;
+}
+.confirm p {
+  margin: 0 0 8px;
+}
+
+/* ---------- Players ---------- */
+.play-players {
+  grid-area: players;
+}
+.play-players ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.play-players li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+}
+.play-players li.active {
+  background: #eef3ea;
+  border-color: var(--green);
+  box-shadow: inset 4px 0 0 var(--green);
+}
+.play-players .who {
+  flex: 1;
+  min-width: 0;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.play-players .who small {
+  font-weight: 400;
+}
+.collected {
+  display: flex;
+  gap: 3px;
+  margin-top: 2px;
+}
+.collected > span {
+  font-size: 11px;
+  font-weight: 600;
+  min-width: 20px;
+  text-align: center;
+  border-radius: 999px;
+  color: #6c7b70;
+  border: 1px dashed #b7c2b4;
+}
+.collected > span.has {
+  color: #fff;
+  background: var(--green);
+  border: 1px solid var(--green);
+}
+.play-players .score {
+  font: 500 28px/1 Georgia, serif;
+  text-align: right;
+}
+.play-players .score small {
+  display: block;
+  font: 500 11px system-ui, sans-serif;
+  color: #56695d;
+}
+.play-players > button {
+  width: 100%;
+  margin-top: 12px;
+}
+
+/* ---------- Bonuses and expansions ---------- */
+.play-bonus {
+  grid-area: bonus;
+}
+.play-bonus ul {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.play-bonus li {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  font: 500 24px/1 Georgia, serif;
+  background: #f0e6c6;
+  border: 1px solid #b9a473;
+  box-shadow: 0 4px 0 #b9a473;
+}
+.play-bonus li small {
+  font: 500 9px system-ui, sans-serif;
+  max-width: 54px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.play-bonus li.claimed {
+  opacity: 0.45;
+  box-shadow: none;
+}
+.play-extra {
+  grid-area: extra;
+}
+.play-extra h3 {
+  margin: 18px 0 0;
+  font-size: 16px;
+}
+.big-spaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+.big-spaces button {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.valley {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.valley li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.play-journal {
+  grid-area: journal;
+}
+.play-journal summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 24px;
+}
+.play-journal ol {
+  margin: 10px 0 0;
+  padding-left: 22px;
+  font-size: 13px;
+}
+
+/* ---------- Tablets and phones: board first, dice docked at the bottom ---------- */
+@media (max-width: 900px) {
+  .play {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'status' 'players' 'board' 'turn' 'bonus' 'extra' 'journal';
+    gap: 12px;
+  }
+  .play-players ol {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(150px, 1fr);
+    overflow-x: auto;
+  }
+  .play-players .collected {
+    display: none;
+  }
+  /* Controls stay within thumb reach while the board scrolls above them. */
+  .play-turn {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    padding: 12px;
+    border-radius: 14px 14px 0 0;
+    box-shadow: 0 -8px 24px rgb(35 62 53 / 0.18);
+  }
+  .play-turn h2,
+  .play-turn .play-note {
+    display: none;
+  }
+  .sum {
+    margin: 10px 0;
+  }
+}
+@media (max-width: 600px) {
+  .play-board {
+    padding: 12px 6px 8px;
+    border-radius: 14px;
+  }
+  .range {
+    gap: 4px;
+  }
+  .mountain-number {
+    font-size: 24px;
+  }
+  .mountain-tokens {
+    font-size: 9px;
+  }
+  .ledge {
+    min-height: 50px;
+    border-radius: 8px;
+  }
+  .goat-piece {
+    width: 26px;
+    height: 25px;
+  }
+  .climb {
+    font-size: 15px;
+    padding: 8px 1px;
+  }
+  /* Narrow columns show just the number; the verb stays in the accessible name. */
+  .climb-verb {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .play .die {
+    width: 48px;
+    height: 48px;
+    font-size: 24px;
+  }
+  .tray {
+    gap: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play .die span {
+    animation: none;
+  }
+}
+.play kbd {
+  font: 600 11px system-ui, sans-serif;
+  padding: 1px 5px;
+  border: 1px solid #c4cdbf;
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: #fff;
+}

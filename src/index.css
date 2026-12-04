@@ -45,13 +45,12 @@ body {
   body {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    overflow-x: hidden;
   }
 
-  /* Prevent horizontal scroll on small screens */
+  /* Prevent horizontal scroll on small screens. clip, unlike hidden, keeps position: sticky working. */
   html, body {
     max-width: 100vw;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 }
 
@@ -72,15 +71,3 @@ body {
   white-space: nowrap;
 }
 
-/* Isometric table-top board: rotate the flat board 45° and squash it to 57.7% height.
-   Goats (any [data-goat]) are stood back up facing the player; useGoatHops keeps that while they hop. */
-@media (min-width: 761px) {
-  .iso-board {
-    transform: scaleY(0.5774) rotate(45deg);
-  }
-  .iso-board [data-goat] {
-    position: relative;
-    z-index: 1;
-    transform: rotate(-45deg) scaleY(1.7321) translateY(-45%);
-  }
-}
