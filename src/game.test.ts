@@ -141,7 +141,7 @@ describe('GameEngine', () => {
       game.state.dice[0].canChange = true;
       const originalValue = game.state.dice[0].value;
 
-      game.changeDieValue(0, 1); // Can't change to 1
+      game.changeDieValue(0, 0); // Faces must be between 1 and 6
       expect(game.state.dice[0].value).toBe(originalValue); // Should remain unchanged
 
       game.changeDieValue(0, 7); // Can't change to 7
@@ -533,6 +533,25 @@ describe('GameEngine', () => {
       game.state.turnsSinceEndCondition = 1;
 
       expect(game.shouldEndGame()).toBe(true);
+    });
+
+    it('plays out the round after the last bonus token is claimed, then ends', () => {
+      // Official rule: when all bonus tokens are claimed, keep playing until everyone has had
+      // an equal number of turns. Seat 0 claims the last one; seats 1 and 2 still play.
+      for (const token of game.state.bonusTokens) token.available = false;
+      game.nextTurn();
+      expect(game.state.gameOver).toBe(false);
+      expect(game.state.gameEndTriggered).toBe(true);
+      game.nextTurn();
+      expect(game.state.gameOver).toBe(false);
+      const turn = game.state.currentTurn;
+      const dice = game.state.dice.map((d) => d.value);
+      game.nextTurn(() => 6);
+      expect(game.state.gameOver).toBe(true);
+      // No new turn starts after the game ends: same round, same seat, no fresh roll.
+      expect(game.state.currentTurn).toBe(turn);
+      expect(game.state.currentPlayerIndex).toBe(2);
+      expect(game.state.dice.map((d) => d.value)).toEqual(dice);
     });
 
     it('should not end game immediately when end condition is first met', () => {

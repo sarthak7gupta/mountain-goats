@@ -5,6 +5,7 @@ export enum PlayerColor {
   WHITE = 'white',
   RED = 'red',
   YELLOW = 'yellow',
+  GREEN = 'green',
 }
 
 export enum CellNumber {
@@ -58,6 +59,9 @@ export interface GameLogEntry {
 }
 
 export interface GameState {
+  expansions?: { bigMountain: boolean; greenValley: boolean };
+  bigMountain?: Record<number, PlayerColor>;
+  valley?: { color: PlayerColor; mountain: CellNumber }[];
   numPlayers: number; // 2-4
   players: Player[];
   currentPlayerIndex: number;
@@ -76,4 +80,6 @@ export interface GameState {
   playersPlayedInLastRound?: number[]; // Player indices who have played in the last round
   language?: string; // Language preference (e.g., 'en')
   soundMuted?: boolean; // Sound mute preference
+  /** States before each move this turn, newest last, so the current player can take moves back. */
+  undo?: GameState[];
 }
